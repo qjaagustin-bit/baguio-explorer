@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Explore Baguio | Interactive Map</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20352e;
+      --muted: #74817b;
+      --green: #2f7259;
+      --green-dark: #215441;
+      --paper: #fff;
+      --line: #e8ece7;
+      --warm: #f5f7f2;
+      --shadow: 0 16px 40px rgba(27, 55, 43, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--warm);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 5vw;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 14px;
+      background: #e8f2e9;
+      font-size: 22px;
+    }
+    .brand-name { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+
+    .topbar-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #64a777; }
+
+    main { flex: 1; padding: 28px 5vw 34px; }
+    .intro { margin-bottom: 22px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(26px, 3vw, 38px); letter-spacing: -1.3px; }
+    .intro-copy { margin: 8px 0 0; max-width: 620px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+      height: min(660px, calc(100vh - 245px));
+      min-height: 480px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid var(--line); }
+    .sidebar-head { padding: 20px 20px 15px; }
+    .sidebar-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .sidebar-title { margin: 0; font-size: 17px; }
+    .place-count { color: var(--muted); font-size: 12px; }
+    .filters { display: grid; gap: 9px; margin-top: 15px; }
+    .search-wrap { position: relative; }
+    .search-icon { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); pointer-events: none; }
+    .search-input, .category-select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      background: #fbfcfa;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .search-input { padding: 0 12px 0 37px; }
+    .category-select { padding: 0 12px; }
+    .search-input:focus, .category-select:focus { border-color: #83b398; box-shadow: 0 0 0 3px rgba(83, 148, 105, .12); }
+
+    .place-list { flex: 1; overflow: auto; padding: 0 12px 12px; }
+    .place-card {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .place-card:hover { transform: translateY(-1px); background: #f7faf6; }
+    .place-card.active { border-color: #d7e8d9; background: #f0f7ef; }
+    .place-emoji {
+      display: grid;
+      width: 52px;
+      height: 48px;
+      flex: 0 0 52px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f1f3eb;
+      font-size: 21px;
+    }
+    .place-photo { width: 52px; height: 48px; flex: 0 0 52px; border-radius: 12px; object-fit: cover; background: #f1f3eb; }
+    .place-info { min-width: 0; flex: 1; }
+    .place-name { display: block; overflow: hidden; font-size: 13px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .place-category { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .card-arrow { color: #9aa79e; font-size: 17px; }
+    .empty-state { padding: 25px 12px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    .map-panel { position: relative; min-width: 0; min-height: 0; }
+    #map { width: 100%; height: 100%; background: #e8eee8; }
+    .map-label {
+      position: absolute;
+      z-index: 500;
+      top: 15px;
+      left: 15px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid rgba(32, 53, 46, .06);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 4px 14px rgba(27, 55, 43, .10);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .locate-button {
+      position: absolute;
+      z-index: 500;
+      right: 15px;
+      bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      color: var(--green-dark);
+      box-shadow: 0 4px 16px rgba(27, 55, 43, .18);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .locate-button:hover { background: #f0f7ef; }
+    .map-message {
+      position: absolute;
+      z-index: 600;
+      right: 15px;
+      bottom: 78px;
+      max-width: min(300px, calc(100% - 30px));
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: #20352e;
+      color: white;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, .18);
+      font-size: 12px;
+    }
+    .map-message[hidden] { display: none; }
+
+    .leaflet-popup-content-wrapper { border-radius: 13px; }
+    .popup-title { margin: 0 0 4px; color: var(--ink); font-size: 14px; font-weight: 800; }
+    .popup-category { color: var(--muted); font-size: 11px; }
+    .popup-photo { display: block; width: 250px; max-width: 100%; height: 140px; margin: 0 0 8px; border-radius: 9px; object-fit: cover; }
+    .popup-description { margin: 8px 0 5px; color: var(--ink); font-size: 12px; line-height: 1.45; }
+    .popup-credit { color: var(--muted); font-size: 10px; }
+
+    footer { padding: 0 5vw 18px; color: var(--muted); font-size: 11px; }
+
+    @media (max-width: 760px) {
+      .topbar { padding: 13px 5vw; }
+      .topbar-note { display: none; }
+      main { padding-top: 22px; }
+      .map-layout { grid-template-columns: 1fr; grid-template-rows: minmax(240px, 42%) 1fr; height: min(760px, calc(100vh - 235px)); min-height: 560px; }
+      .sidebar { grid-row: 2; border-top: 1px solid var(--line); border-right: 0; }
+      .map-panel { grid-row: 1; }
+      .sidebar-head { padding: 14px 16px 10px; }
+      .filters { grid-template-columns: minmax(0, 1.5fr) minmax(110px, 1fr); margin-top: 10px; }
+      .place-list { display: flex; gap: 8px; padding: 0 12px 12px; }
+      .place-card { width: 220px; flex: 0 0 220px; }
+      .empty-state { min-width: 100%; }
+      footer { padding-top: 8px; }
+    }
+
+    @media (max-width: 420px) {
+      .map-layout { height: calc(100vh - 220px); min-height: 500px; }
+      .filters { grid-template-columns: 1fr; }
+      .map-layout { grid-template-rows: minmax(220px, 38%) 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌲</div>
+        <div>
+          <p class="brand-name">Baguio Explorer</p>
+          <p class="brand-subtitle">A little guide to the City of Pines</p>
+        </div>
+      </div>
+      <div class="topbar-note"><span class="status-dot"></span> Your next stop is just a click away</div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Cordillera, Philippines</p>
+        <h1>Find your Baguio moment.</h1>
+        <p class="intro-copy">Explore favorite parks, landmarks, and local stops on the map. Choose a place or search below to see where your day can take you.</p>
+      </section>
+
+      <section class="map-layout" aria-label="Interactive Baguio map">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <div class="sidebar-title-row">
+              <h2 class="sidebar-title">Places to explore</h2>
+              <span class="place-count" id="place-count" aria-live="polite"></span>
+            </div>
+            <div class="filters">
+              <label class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input class="search-input" id="search-input" type="search" placeholder="Search places..." aria-label="Search places">
+              </label>
+              <select class="category-select" id="category-select" aria-label="Filter by category">
+                <option value="all">All places</option>
+                <option value="Parks & nature">Parks & nature</option>
+                <option value="Culture & landmarks">Culture & landmarks</option>
+                <option value="Food & markets">Food & markets</option>
+              </select>
+            </div>
+          </div>
+          <div class="place-list" id="place-list" aria-live="polite"></div>
+        </aside>
+
+        <div class="map-panel">
+          <div class="map-label"><span aria-hidden="true">📍</span> Baguio City</div>
+          <div id="map" role="application" aria-label="Map showing places in Baguio City"></div>
+          <div class="map-message" id="map-message" role="status" hidden></div>
+          <button class="locate-button" id="locate-button" type="button"><span aria-hidden="true">◎</span> Find my location</button>
+        </div>
+      </section>
+    </main>
+    <footer>Map tiles © Esri · Place coordinates from OpenStreetMap · Photos via Wikimedia Commons.</footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const places = [
+      { id: "burnham", name: "Burnham Park", category: "Parks & nature", emoji: "🚣", lat: 16.4080101, lng: 120.5959849, description: "A favorite city park with a lake, gardens, and open paths.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg/960px-Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Burnham_Park_Rose_Garden_with_city_hall_view_(Baguio_City;_12-04-2022).jpg" },
+      { id: "mines-view", name: "Mines View Park", category: "Parks & nature", emoji: "⛰️", lat: 16.4197006, lng: 120.6274987, description: "A scenic overlook with a sweeping view of the mountains.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mines_View_Park%2C_Baguio_City.jpg/960px-Mines_View_Park%2C_Baguio_City.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Mines_View_Park,_Baguio_City.jpg" },
+      { id: "botanical", name: "Baguio Botanical Garden", category: "Parks & nature", emoji: "🌿", lat: 16.4141160, lng: 120.6137807, description: "A peaceful garden celebrating the region's plants and culture.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Baguio_Botanical_Garden%2C_March_2023.jpg/960px-Baguio_Botanical_Garden%2C_March_2023.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_Botanical_Garden,_March_2023.jpg" },
+      { id: "wright", name: "Wright Park", category: "Parks & nature", emoji: "🐎", lat: 16.4151386, lng: 120.6185897, description: "A pine-lined park known for its long reflecting pool.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Wright_Park%2C_Baguio.JPG/960px-Wright_Park%2C_Baguio.JPG", photoSource: "https://commons.wikimedia.org/wiki/File:Wright_Park,_Baguio.JPG" },
+      { id: "camp-john-hay", name: "Camp John Hay", category: "Parks & nature", emoji: "🌲", lat: 16.3994067, lng: 120.6156993, description: "A leafy retreat with walking trails and historic buildings.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Army_Navy%2C_Camp_John_Hay.JPG/960px-Army_Navy%2C_Camp_John_Hay.JPG", photoSource: "https://commons.wikimedia.org/wiki/File:Army_Navy,_Camp_John_Hay.JPG" },
+      { id: "cathedral", name: "Baguio Cathedral", category: "Culture & landmarks", emoji: "⛪", lat: 16.4127270, lng: 120.5985306, description: "A landmark church overlooking the city center.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Baguio_Cathedral_%28Carlu_Street%2C_Baguio_City%3B_02-25-2024%29.jpg/960px-Baguio_Cathedral_%28Carlu_Street%2C_Baguio_City%3B_02-25-2024%29.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_Cathedral_(Carlu_Street,_Baguio_City;_02-25-2024).jpg" },
+      { id: "mansion", name: "The Mansion", category: "Culture & landmarks", emoji: "🏛️", lat: 16.4123556, lng: 120.6214518, description: "A historic official residence near Wright Park.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/The_Mansion%2C_Baguio_City._Building_only.jpg/960px-The_Mansion%2C_Baguio_City._Building_only.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:The_Mansion,_Baguio_City._Building_only.jpg" },
+      { id: "market", name: "Baguio Public Market", category: "Food & markets", emoji: "🥬", lat: 16.4157455, lng: 120.5951111, description: "A lively market for local produce, crafts, and regional treats." },
+      { id: "session-road", name: "Session Road", category: "Food & markets", emoji: "🍜", lat: 16.4125044, lng: 120.5975059, description: "The city's bustling main street for food, shops, and people-watching.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Session_Road%2C_Baguio_City%2C_Mar_2022.jpg/960px-Session_Road%2C_Baguio_City%2C_Mar_2022.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Session_Road,_Baguio_City,_Mar_2022.jpg" }
+    ];
+
+    const map = L.map("map", { scrollWheelZoom: true }).setView([16.412, 120.602], 14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 20,
+      attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>'
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const markerById = new Map();
+    const placeList = document.getElementById("place-list");
+    const searchInput = document.getElementById("search-input");
+    const categorySelect = document.getElementById("category-select");
+    const placeCount = document.getElementById("place-count");
+    const mapMessage = document.getElementById("map-message");
+    let activePlaceId = null;
+    let messageTimer;
+
+    function showMessage(message) {
+      mapMessage.textContent = message;
+      mapMessage.hidden = false;
+      window.clearTimeout(messageTimer);
+      messageTimer = window.setTimeout(function () {
+        mapMessage.hidden = true;
+      }, 4000);
+    }
+
+    function selectPlace(place) {
+      activePlaceId = place.id;
+      map.setView([place.lat, place.lng], Math.max(map.getZoom(), 15), { animate: true });
+      renderPlaces();
+      const marker = markerById.get(place.id);
+      if (marker) marker.openPopup();
+    }
+
+    function createMarker(place) {
+      const popup = document.createElement("div");
+      if (place.image) {
+        const image = document.createElement("img");
+        image.className = "popup-photo";
+        image.src = place.image;
+        image.alt = place.name;
+        image.addEventListener("error", function () {
+          image.remove();
+        });
+        popup.appendChild(image);
+      }
+
+      const title = document.createElement("p");
+      title.className = "popup-title";
+      title.textContent = place.emoji + " " + place.name;
+      popup.appendChild(title);
+
+      const category = document.createElement("span");
+      category.className = "popup-category";
+      category.textContent = place.category;
+      popup.appendChild(category);
+
+      const description = document.createElement("p");
+      description.className = "popup-description";
+      description.textContent = place.description;
+      popup.appendChild(description);
+
+      if (place.photoSource) {
+        const credit = document.createElement("a");
+        credit.className = "popup-credit";
+        credit.href = place.photoSource;
+        credit.target = "_blank";
+        credit.rel = "noopener noreferrer";
+        credit.textContent = "Photo source: Wikimedia Commons";
+        popup.appendChild(credit);
+      }
+
+      const marker = L.marker([place.lat, place.lng]).bindPopup(popup);
+      marker.on("click", function () {
+        activePlaceId = place.id;
+        renderPlaces();
+      });
+      markerById.set(place.id, marker);
+      return marker;
+    }
+
+    function renderPlaces() {
+      const query = searchInput.value.trim().toLowerCase();
+      const category = categorySelect.value;
+      const filteredPlaces = places.filter(function (place) {
+        const matchesSearch = (place.name + " " + place.category + " " + place.description).toLowerCase().includes(query);
+        const matchesCategory = category === "all" || place.category === category;
+        return matchesSearch && matchesCategory;
+      });
+
+      placeCount.textContent = filteredPlaces.length + (filteredPlaces.length === 1 ? " place" : " places");
+      placeList.replaceChildren();
+      markerLayer.clearLayers();
+
+      if (filteredPlaces.length === 0) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "empty-state";
+        emptyState.textContent = "No places found. Try another search.";
+        placeList.appendChild(emptyState);
+        return;
+      }
+
+      filteredPlaces.forEach(function (place) {
+        const card = document.createElement("button");
+        card.className = "place-card" + (place.id === activePlaceId ? " active" : "");
+        card.type = "button";
+        card.setAttribute("aria-label", "Show " + place.name + " on the map");
+        card.innerHTML =
+          '<span class="place-info"><span class="place-name">' + place.name + '</span>' +
+          '<span class="place-category">' + place.category + '</span></span>' +
+          '<span class="card-arrow" aria-hidden="true">›</span>';
+        let photo;
+        if (place.image) {
+          photo = document.createElement("img");
+          photo.className = "place-photo";
+          photo.alt = place.name;
+          photo.setAttribute("aria-hidden", "true");
+          photo.src = place.image;
+          photo.addEventListener("error", function () {
+            const fallback = document.createElement("span");
+            fallback.className = "place-emoji";
+            fallback.setAttribute("aria-hidden", "true");
+            fallback.textContent = place.emoji;
+            photo.replaceWith(fallback);
+          });
+        } else {
+          photo = document.createElement("span");
+          photo.className = "place-emoji";
+          photo.setAttribute("aria-hidden", "true");
+          photo.textContent = place.emoji;
+        }
+        card.prepend(photo);
+        card.addEventListener("click", function () {
+          selectPlace(place);
+        });
+        placeList.appendChild(card);
+
+        const marker = markerById.get(place.id);
+        if (marker) marker.addTo(markerLayer);
+      });
+    }
+
+    function findMyLocation() {
+      if (!navigator.geolocation) {
+        showMessage("Location is not available in this browser.");
+        return;
+      }
+
+      showMessage("Finding your location...");
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          const userLocation = [position.coords.latitude, position.coords.longitude];
+          map.setView(userLocation, 15, { animate: true });
+          L.circleMarker(userLocation, {
+            radius: 8,
+            color: "#ffffff",
+            weight: 3,
+            fillColor: "#3979e3",
+            fillOpacity: 1
+          }).addTo(map).bindPopup("You are here").openPopup();
+          showMessage("Your location is shown on the map.");
+        },
+        function () {
+          showMessage("Could not get your location. Check your browser's location permission.");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    places.forEach(createMarker);
+    renderPlaces();
+    map.fitBounds(
+      L.latLngBounds(places.map(function (place) { return [place.lat, place.lng]; })),
+      { padding: [36, 36], maxZoom: 14 }
+    );
+    searchInput.addEventListener("input", renderPlaces);
+    categorySelect.addEventListener("change", renderPlaces);
+    document.getElementById("locate-button").addEventListener("click", findMyLocation);
+  </script>
+</body>
+</html>
