@@ -299,8 +299,9 @@
     .city-story a, .popup-source { color: var(--green); font-weight: 700; }
     .popup-directions { display: inline-flex; margin: 6px 8px 2px 0; padding: 7px 10px; border-radius: 4px; background: #e8f1e6; color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
     .popup-directions:hover { background: #dcebd9; }
-    .map-pin { position: relative; width: 28px; height: 28px; border: 2px solid #fff; border-radius: 50% 50% 50% 0; background: #35734b; box-shadow: 0 2px 7px rgba(16, 53, 32, .4); transform: rotate(-45deg); }
-    .map-pin::after { position: absolute; top: 7px; left: 7px; width: 10px; height: 10px; border-radius: 50%; background: #e8f3e6; content: ""; }
+    .marker-pin-art { display: block; width: 30px; height: 40px; transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 2px 4px rgba(16, 53, 32, .32)); }
+    .place-marker-icon:hover .marker-pin-art, .place-marker-icon.is-active .marker-pin-art { transform: translateY(-2px) scale(1.08); }
+    .map-pin-svg { display: block; width: 30px; height: 40px; overflow: visible; }
     .leaflet-div-icon.place-marker-icon { border: 0; background: transparent; }
     footer { font-size: 10px; letter-spacing: .015em; }
     @media (max-width: 760px) {
@@ -433,7 +434,13 @@
     html[data-theme="dark"] .map-label { border-color: #344a3a; background: #1b2a21; color: #e5efe5; }
     html[data-theme="dark"] .popup-history { color: #bdc9bf; }
     html[data-theme="dark"] .popup-directions { background: #304b36; color: #e5efe5; }
-    html[data-theme="dark"] .leaflet-tile-pane { filter: brightness(.68) saturate(.75) hue-rotate(12deg); }
+    body, .topbar, .theme-toggle, .map-label, .locate-button, .places-toggle, .sidebar, .place-details {
+      transition: background-color .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .leaflet-bar a, .leaflet-bar a:hover { transition: background-color .18s ease, color .18s ease; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
     @media (max-width: 760px) {
       .topbar { min-height: 56px; padding: 7px 12px; }
       .brand { gap: 9px; }
@@ -481,8 +488,10 @@
         display: flex; height: 160px; max-height: calc(100% - 36px); flex-direction: column;
         overflow: hidden; border: 1px solid var(--line); border-radius: 14px;
         background: var(--paper); box-shadow: 0 10px 34px rgba(15, 38, 24, .25);
-        color: var(--ink); transition: height .22s ease;
+        color: var(--ink); transition: height .24s cubic-bezier(.2,.8,.2,1);
+        animation: details-sheet-in .24s cubic-bezier(.2,.8,.2,1) both;
       }
+      @keyframes details-sheet-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
       .place-details.is-expanded { height: min(78%, 610px); }
       .details-grab-area { height: 26px; flex: 0 0 26px; }
       .details-handle { display: grid; width: 100%; height: 26px; place-items: center; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; }
@@ -777,12 +786,12 @@
 
     function selectPlace(place) {
       activePlaceId = place.id;
-      map.setView([place.lat, place.lng], Math.max(map.getZoom(), 15), { animate: window.innerWidth > 420 });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      map.setView([place.lat, place.lng], Math.max(map.getZoom(), 15), { animate: !reduceMotion, duration: .42 });
       const isMobile = window.matchMedia("(max-width: 760px)").matches;
       if (isMobile) {
         setPlacesOpen(false);
         map.closePopup();
-        map.panBy([0, -Math.round(map.getSize().y * .18)], { animate: false });
       }
       renderPlaces();
       const marker = markerById.get(place.id);
@@ -868,10 +877,10 @@
 
       const markerIcon = L.divIcon({
         className: "place-marker-icon",
-        html: '<span class="map-pin" aria-hidden="true"></span>',
-        iconSize: [30, 36],
-        iconAnchor: [14, 34],
-        popupAnchor: [0, -30]
+        html: '<span class="marker-pin-art" aria-hidden="true"><svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg></span>',
+        iconSize: [30, 40],
+        iconAnchor: [15, 40],
+        popupAnchor: [0, -38]
       });
       const marker = L.marker([place.lat, place.lng], { icon: markerIcon }).bindPopup(popup);
       marker.on("click", function () {
@@ -944,7 +953,12 @@
         placeList.appendChild(card);
 
         const marker = markerById.get(place.id);
-        if (marker) marker.addTo(markerLayer);
+        if (marker) {
+          marker.setZIndexOffset(place.id === activePlaceId ? 300 : 0);
+          marker.addTo(markerLayer);
+          const markerElement = marker.getElement();
+          if (markerElement) markerElement.classList.toggle("is-active", place.id === activePlaceId);
+        }
       });
     }
 
