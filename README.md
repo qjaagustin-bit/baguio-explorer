@@ -1,6 +1,6 @@
 # Baguio Explorer
 
-An interactive Baguio City guide using Leaflet and Esri street-map tiles, with searchable landmarks, photos, and a mobile-friendly place list.
+An interactive Baguio City guide using Leaflet and Esri street-map tiles, with searchable landmarks, visit details, route links, saved places, and a mobile-friendly place list.
 
 ## GitHub Pages
 

@@ -133,6 +133,10 @@
       text-align: left;
       transition: background .16s ease, border-color .16s ease, transform .16s ease;
     }
+    .place-card-wrap { position: relative; }
+    .place-card { padding-right: 44px; }
+    .save-place-button { position: absolute; z-index: 2; top: 50%; right: 7px; display: grid; width: 32px; height: 32px; place-items: center; transform: translateY(-50%); border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--green); font-size: 18px; line-height: 1; }
+    .save-place-button:hover, .save-place-button[aria-pressed="true"] { border-color: #a9c6ab; background: #edf5eb; }
     .place-card:hover { transform: translateY(-1px); background: #f7faf6; }
     .place-card.active { border-color: #d7e8d9; background: #f0f7ef; }
     .place-emoji {
@@ -151,6 +155,7 @@
     .place-name { display: block; overflow: hidden; font-size: 13px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
     .place-category { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
     .card-arrow { color: #9aa79e; font-size: 17px; }
+    .card-arrow { margin-right: 22px; }
     .empty-state { padding: 25px 12px; color: var(--muted); font-size: 13px; text-align: center; }
 
     .map-panel { position: relative; min-width: 0; min-height: 0; }
@@ -285,6 +290,10 @@
     .place-name { font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 700; }
     .place-category { margin-top: 3px; font-size: 10px; letter-spacing: .025em; }
     .place-fact { display: -webkit-box; margin-top: 5px; overflow: hidden; color: #58695c; font-size: 10px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .quick-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+    .quick-filter { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+    .quick-filter input { accent-color: var(--green); }
+    .filter-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
     .card-arrow { font-size: 20px; }
     .map-label { top: 17px; left: 17px; border-radius: 6px; color: var(--green-dark); box-shadow: 0 4px 16px rgba(35,72,48,.12); font-size: 11px; letter-spacing: .03em; }
     .locate-button { right: 17px; bottom: 20px; border-radius: 6px; color: var(--green-dark); font-size: 11px; letter-spacing: .01em; }
@@ -342,6 +351,7 @@
       .search-input, .category-select { height: 37px; }
       .place-list { display: flex; flex-direction: column; gap: 2px; overflow-x: hidden; overflow-y: auto; padding: 0 8px 8px; }
       .place-card { min-height: 62px; flex: 0 0 62px; padding: 6px 8px; }
+      .place-card { padding-right: 38px; }
       .place-photo, .place-emoji { width: 48px; height: 44px; flex-basis: 48px; }
       .place-name { font-size: 15px; }
       .map-label { right: 10px; left: auto; }
@@ -429,6 +439,8 @@
     html[data-theme="dark"] .place-emoji { background: #2a3d2e; }
     html[data-theme="dark"] .place-photo { background: #2a3d2e; }
     html[data-theme="dark"] .sidebar { border-color: #344a3a; background: #1b2a21; }
+    html[data-theme="dark"] .save-place-button { border-color: #425d47; background: #1b2a21; color: #c4e2c8; }
+    html[data-theme="dark"] .save-place-button:hover, html[data-theme="dark"] .save-place-button[aria-pressed="true"] { background: #263c2b; }
     html[data-theme="dark"] .places-close { border-color: var(--line); background: var(--field); color: var(--ink); }
     html[data-theme="dark"] .places-toggle, html[data-theme="dark"] .locate-button { border: 1px solid #3c5744; background: #1b2a21; color: #e5efe5; }
     html[data-theme="dark"] .map-label { border-color: #344a3a; background: #1b2a21; color: #e5efe5; }
@@ -467,6 +479,8 @@
       .search-input, .category-select { height: 36px; }
       .place-list { padding: 2px 7px 8px; }
       .place-card { min-height: 56px; gap: 9px; padding: 6px; }
+      .place-card { padding-right: 38px; }
+      .save-place-button { right: 4px; width: 27px; height: 27px; font-size: 16px; }
       .place-photo, .place-emoji { width: 42px; height: 40px; flex-basis: 42px; border-radius: 4px; }
       .place-name { font-size: 12px; }
       .place-category { margin-top: 2px; font-size: 9px; }
@@ -573,10 +587,17 @@
               </label>
               <select class="category-select" id="category-select" aria-label="Filter by category">
                 <option value="all">All places</option>
-                <option value="Parks & nature">Parks & nature</option>
-                <option value="Culture & landmarks">Culture & landmarks</option>
-                <option value="Food & markets">Food & markets</option>
+                <option value="parks">Parks & nature</option>
+                <option value="viewpoint">Viewpoints</option>
+                <option value="food">Food & markets</option>
+                <option value="museum">Museums</option>
+                <option value="culture">Culture & landmarks</option>
               </select>
+              <div class="quick-filters" aria-label="Quick filters">
+                <label class="quick-filter"><input type="checkbox" id="open-now-filter"> Open now</label>
+                <label class="quick-filter"><input type="checkbox" id="saved-only-filter"> Saved</label>
+              </div>
+              <p class="filter-note" id="open-now-note" hidden>Open now uses posted hours and Baguio time; places without hours are left out.</p>
             </div>
           </div>
           <div class="place-list" id="place-list" aria-live="polite"></div>
@@ -609,8 +630,17 @@
               <p id="details-fact"></p>
               <h3>A little history</h3>
               <p id="details-history"></p>
+              <h3>Plan your visit</h3>
+              <p><strong>Hours:</strong> <span id="details-hours"></span></p>
+              <p><strong>Entry:</strong> <span id="details-fee"></span></p>
+              <p><strong>Accessibility:</strong> <span id="details-access"></span></p>
+              <p class="details-updated" id="details-updated"></p>
+              <a class="details-source" id="details-visit-source" target="_blank" rel="noopener noreferrer">Check official visit details</a>
+              <h3>Travel from you</h3>
+              <p id="details-travel"></p>
               <button class="details-locate" id="details-locate" type="button">Use my location for distance</button>
-              <a class="details-directions" id="details-directions" target="_blank" rel="noopener noreferrer">Get directions</a>
+              <a class="details-directions" id="details-walk-directions" target="_blank" rel="noopener noreferrer">Walking route</a>
+              <a class="details-directions details-drive" id="details-drive-directions" target="_blank" rel="noopener noreferrer">Driving route & time</a>
               <a class="details-source" id="details-source" target="_blank" rel="noopener noreferrer">Read more about this place</a>
               <a class="details-credit" id="details-credit" target="_blank" rel="noopener noreferrer">Photo source</a>
             </div>
@@ -625,6 +655,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const places = [
+      { id: "baguio-museum", name: "Baguio Museum", category: "Culture & landmarks", emoji: "\uD83C\uDFDB\uFE0F", lat: 16.40702, lng: 120.59843, description: "A city museum sharing Baguio and Cordillera heritage through artifacts and exhibits." },
       { id: "burnham", name: "Burnham Park", category: "Parks & nature", emoji: "🚣", lat: 16.4080101, lng: 120.5959849, description: "A favorite city park with a lake, gardens, and open paths.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg/960px-Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Burnham_Park_Rose_Garden_with_city_hall_view_(Baguio_City;_12-04-2022).jpg" },
       { id: "mines-view", name: "Mines View Park", category: "Parks & nature", emoji: "⛰️", lat: 16.4197006, lng: 120.6274987, description: "A scenic overlook with a sweeping view of the mountains.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mines_View_Park%2C_Baguio_City.jpg/960px-Mines_View_Park%2C_Baguio_City.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Mines_View_Park,_Baguio_City.jpg" },
       { id: "botanical", name: "Baguio Botanical Garden", category: "Parks & nature", emoji: "🌿", lat: 16.4141160, lng: 120.6137807, description: "A peaceful garden celebrating the region's plants and culture.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Baguio_Botanical_Garden%2C_March_2023.jpg/960px-Baguio_Botanical_Garden%2C_March_2023.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_Botanical_Garden,_March_2023.jpg" },
@@ -650,6 +681,33 @@
     places.forEach(function (place) {
       Object.assign(place, placeDetails[place.id] || {});
     });
+    Object.assign(places.find(function (place) { return place.id === "baguio-museum"; }), {
+      fact: "A helpful first stop for learning about the peoples and history of the Cordillera.",
+      history: "Founded in 1977 as the Baguio Mountain Provinces Museum, it preserves stories and cultural materials from the region.",
+      source: "https://www.visitmuseums.ph/listings/baguio-museum-inc"
+    });
+
+    const visitInfo = {
+      burnham: { hours: null, hoursText: "Not listed", feeText: "Free park entry; rides and activities may cost extra." },
+      "mines-view": { hours: [6, 0, 20, 0], hoursText: "6:00 AM–8:00 PM", feeText: "₱20 listed entrance fee; activities may cost extra." },
+      botanical: { hours: [6, 0, 18, 0], hoursText: "6:00 AM–6:00 PM", feeText: "₱110 listed entrance fee; confirm any discounts at the gate." },
+      wright: { hours: [13, 30, 18, 0], hoursText: "1:30 PM–6:00 PM", feeText: "Free park entry; horseback rides cost extra." },
+      "camp-john-hay": { hours: [8, 0, 19, 0], hoursText: "8:00 AM–7:00 PM", feeText: "Free general entry; individual attractions and activities may cost extra." },
+      cathedral: { hours: [6, 0, 19, 0], hoursText: "6:00 AM–7:00 PM", feeText: "Free entry; please respect worship services." },
+      mansion: { hours: [8, 0, 17, 0], hoursText: "Photo gates: 8:00 AM–5:00 PM; museum tours Tue–Sun at 9:00–11:00 AM and 1:00–3:00 PM.", feeText: "Free tours; reserve ahead when possible. Walk-ins depend on available tour slots.", source: "https://museums.gov.ph/baguio-mansion-tour-form/", sourceName: "Malacañang Heritage Mansions" },
+      "baguio-museum": { hours: [9, 0, 17, 0], openDays: [0, 2, 3, 4, 5, 6], hoursText: "Tuesday–Sunday, 9:00 AM–5:00 PM; closed Monday.", feeText: "No current admission fee listed; confirm with the museum before visiting.", access: "Listed as wheelchair accessible by Visit Museums PH; contact the museum to confirm the route and assistance available.", source: "https://www.visitmuseums.ph/listings/baguio-museum-inc", sourceName: "Visit Museums PH" },
+      market: { hours: null, hoursText: "Not listed", feeText: "No official entrance fee listed." },
+      "session-road": { hours: null, hoursText: "Not listed", feeText: "No official entrance fee listed." }
+    };
+    places.forEach(function (place) {
+      place.tags = place.id === "mines-view" ? ["viewpoint"] : place.id === "mansion" || place.id === "baguio-museum" ? ["museum"] : [];
+      place.visit = Object.assign({
+        access: "Accessibility details are not listed. Contact the venue to confirm step-free access, restrooms, or assistance.",
+        source: "https://visita.baguio.gov.ph/park-tickets",
+        sourceName: "Baguio VISITA",
+        checked: "15 Dec 2026"
+      }, visitInfo[place.id]);
+    });
 
     const map = L.map("map", { scrollWheelZoom: true }).setView([16.412, 120.602], 14);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
@@ -662,6 +720,9 @@
     const placeList = document.getElementById("place-list");
     const searchInput = document.getElementById("search-input");
     const categorySelect = document.getElementById("category-select");
+    const openNowFilter = document.getElementById("open-now-filter");
+    const savedOnlyFilter = document.getElementById("saved-only-filter");
+    const openNowNote = document.getElementById("open-now-note");
     const placeCount = document.getElementById("place-count");
     const mapMessage = document.getElementById("map-message");
     const themeToggle = document.getElementById("theme-toggle");
@@ -683,6 +744,12 @@
     let handleWasDragged = false;
     let activePlaceId = null;
     let messageTimer;
+    let savedPlaceIds = new Set();
+    try {
+      savedPlaceIds = new Set(JSON.parse(localStorage.getItem("baguio-explorer-saved-places") || "[]"));
+    } catch (error) {
+      // Saved places still work for this visit when browser storage is unavailable.
+    }
 
     function setTheme(theme) {
       const isDark = theme === "dark";
@@ -736,6 +803,52 @@
         : kilometers.toFixed(1) + " km away in a straight line";
     }
 
+    function estimatedWalkMinutes(place) {
+      if (!currentUserLocation) return null;
+      const radians = Math.PI / 180;
+      const lat1 = currentUserLocation[0] * radians;
+      const lat2 = place.lat * radians;
+      const deltaLat = (place.lat - currentUserLocation[0]) * radians;
+      const deltaLng = (place.lng - currentUserLocation[1]) * radians;
+      const a = Math.sin(deltaLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
+      const straightLineKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.max(1, Math.round(straightLineKm * 1.35 / 4 * 60));
+    }
+
+    function directionsUrl(place, mode) {
+      const origin = currentUserLocation ? "&origin=" + currentUserLocation[0] + "," + currentUserLocation[1] : "";
+      return "https://www.google.com/maps/dir/?api=1&destination=" + place.lat + "," + place.lng + origin + "&travelmode=" + mode;
+    }
+
+    function isPlaceOpenNow(place) {
+      if (!place.visit.hours) return false;
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Manila",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).format(new Date()).split(":");
+      const currentMinutes = Number(parts[0]) * 60 + Number(parts[1]);
+      if (place.visit.openDays) {
+        const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "short" }).format(new Date());
+        const weekdayIndex = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[weekday];
+        if (!place.visit.openDays.includes(weekdayIndex)) return false;
+      }
+      const [openHour, openMinute, closeHour, closeMinute] = place.visit.hours;
+      return currentMinutes >= openHour * 60 + openMinute && currentMinutes < closeHour * 60 + closeMinute;
+    }
+
+    function toggleSavedPlace(place) {
+      if (savedPlaceIds.has(place.id)) savedPlaceIds.delete(place.id);
+      else savedPlaceIds.add(place.id);
+      try {
+        localStorage.setItem("baguio-explorer-saved-places", JSON.stringify(Array.from(savedPlaceIds)));
+      } catch (error) {
+        // Keep the in-memory saved list if storage is unavailable.
+      }
+      renderPlaces();
+    }
+
     function setPlaceDetailsExpanded(expanded) {
       detailsPanel.classList.toggle("is-expanded", expanded);
       detailsHandle.setAttribute("aria-expanded", String(expanded));
@@ -757,6 +870,14 @@
       document.getElementById("details-fact").textContent = place.fact;
       document.getElementById("details-history").textContent = place.history;
       detailsLocate.hidden = Boolean(currentUserLocation);
+      document.getElementById("details-hours").textContent = place.visit.hoursText;
+      document.getElementById("details-fee").textContent = place.visit.feeText;
+      document.getElementById("details-access").textContent = place.visit.access;
+      document.getElementById("details-updated").textContent = "Source: " + place.visit.sourceName + " · Checked " + place.visit.checked + " · Hours and fees can change.";
+      document.getElementById("details-visit-source").href = place.visit.source;
+      document.getElementById("details-travel").textContent = currentUserLocation
+        ? distanceFromUser(place) + " · Rough walk: about " + estimatedWalkMinutes(place) + " min. This estimate follows straight-line distance; hills and route conditions can change it. Driving time is shown in Google Maps."
+        : "Use your location for a rough walking estimate. Driving time and route options are shown in Google Maps.";
 
       [detailsThumb, detailsPhoto].forEach(function (image) {
         image.hidden = !place.image;
@@ -767,8 +888,8 @@
         };
       });
 
-      const directions = document.getElementById("details-directions");
-      directions.href = "https://www.google.com/maps/dir/?api=1&destination=" + place.lat + "," + place.lng;
+      document.getElementById("details-walk-directions").href = directionsUrl(place, "walking");
+      document.getElementById("details-drive-directions").href = directionsUrl(place, "driving");
       const source = document.getElementById("details-source");
       source.href = place.source || "https://visita.baguio.gov.ph/park-tickets";
       const credit = document.getElementById("details-credit");
@@ -847,13 +968,43 @@
       history.textContent = place.history;
       popup.appendChild(history);
 
+      const visitHeading = document.createElement("p");
+      visitHeading.className = "popup-section-title";
+      visitHeading.textContent = "Plan your visit";
+      popup.appendChild(visitHeading);
+
+      const visitSummary = document.createElement("p");
+      visitSummary.className = "popup-history";
+      visitSummary.textContent = "Hours: " + place.visit.hoursText + " · Entry: " + place.visit.feeText;
+      popup.appendChild(visitSummary);
+
+      const visitSource = document.createElement("a");
+      visitSource.className = "popup-source";
+      visitSource.href = place.visit.source;
+      visitSource.target = "_blank";
+      visitSource.rel = "noopener noreferrer";
+      visitSource.textContent = "Official hours, fees & access notes";
+      popup.appendChild(visitSource);
+
+      const popupTravel = document.createElement("p");
+      popupTravel.className = "popup-history popup-travel";
+      popup.appendChild(popupTravel);
+
       const directions = document.createElement("a");
-      directions.className = "popup-directions";
-      directions.href = "https://www.google.com/maps/dir/?api=1&destination=" + place.lat + "," + place.lng;
+      directions.className = "popup-directions popup-walk-directions";
+      directions.href = directionsUrl(place, "walking");
       directions.target = "_blank";
       directions.rel = "noopener noreferrer";
-      directions.textContent = "Get directions";
+      directions.textContent = "Walking route";
       popup.appendChild(directions);
+
+      const driveDirections = document.createElement("a");
+      driveDirections.className = "popup-directions popup-drive-directions";
+      driveDirections.href = directionsUrl(place, "driving");
+      driveDirections.target = "_blank";
+      driveDirections.rel = "noopener noreferrer";
+      driveDirections.textContent = "Driving route & time";
+      popup.appendChild(driveDirections);
 
       if (place.source) {
         const source = document.createElement("a");
@@ -889,6 +1040,12 @@
         if (window.matchMedia("(max-width: 760px)").matches) {
           setPlacesOpen(false);
           showPlaceDetails(place);
+        } else {
+          popupTravel.textContent = currentUserLocation
+            ? distanceFromUser(place) + " · Rough walk: about " + estimatedWalkMinutes(place) + " min. Hills and routes can change it. Driving time is shown in Google Maps."
+            : "Find your location for a rough walk estimate; Google Maps shows driving time.";
+          directions.href = directionsUrl(place, "walking");
+          driveDirections.href = directionsUrl(place, "driving");
         }
       });
       markerById.set(place.id, marker);
@@ -898,10 +1055,14 @@
     function renderPlaces() {
       const query = searchInput.value.trim().toLowerCase();
       const category = categorySelect.value;
+      openNowNote.hidden = !openNowFilter.checked;
       const filteredPlaces = places.filter(function (place) {
         const matchesSearch = (place.name + " " + place.category + " " + place.description + " " + place.fact + " " + place.history).toLowerCase().includes(query);
-        const matchesCategory = category === "all" || place.category === category;
-        return matchesSearch && matchesCategory;
+        const categoryByValue = { parks: "Parks & nature", food: "Food & markets", culture: "Culture & landmarks" };
+        const matchesCategory = category === "all" || (categoryByValue[category] ? place.category === categoryByValue[category] : place.tags.includes(category));
+        const matchesSaved = !savedOnlyFilter.checked || savedPlaceIds.has(place.id);
+        const matchesOpenNow = !openNowFilter.checked || isPlaceOpenNow(place);
+        return matchesSearch && matchesCategory && matchesSaved && matchesOpenNow;
       });
 
       placeCount.textContent = filteredPlaces.length + (filteredPlaces.length === 1 ? " place" : " places");
@@ -911,12 +1072,18 @@
       if (filteredPlaces.length === 0) {
         const emptyState = document.createElement("div");
         emptyState.className = "empty-state";
-        emptyState.textContent = "No places found. Try another search.";
+        emptyState.textContent = savedOnlyFilter.checked && savedPlaceIds.size === 0
+          ? "No saved places yet. Tap a star to save a place."
+          : openNowFilter.checked
+            ? "No places with published hours match right now."
+            : "No places found. Try another search.";
         placeList.appendChild(emptyState);
         return;
       }
 
       filteredPlaces.forEach(function (place) {
+        const cardWrap = document.createElement("div");
+        cardWrap.className = "place-card-wrap";
         const card = document.createElement("button");
         card.className = "place-card" + (place.id === activePlaceId ? " active" : "");
         card.type = "button";
@@ -950,7 +1117,19 @@
         card.addEventListener("click", function () {
           selectPlace(place);
         });
-        placeList.appendChild(card);
+        const saveButton = document.createElement("button");
+        const isSaved = savedPlaceIds.has(place.id);
+        saveButton.className = "save-place-button";
+        saveButton.type = "button";
+        saveButton.textContent = isSaved ? "★" : "☆";
+        saveButton.setAttribute("aria-pressed", String(isSaved));
+        saveButton.setAttribute("aria-label", (isSaved ? "Remove " : "Save ") + place.name + (isSaved ? " from saved places" : " to saved places"));
+        saveButton.title = isSaved ? "Remove from saved places" : "Save place";
+        saveButton.addEventListener("click", function () {
+          toggleSavedPlace(place);
+        });
+        cardWrap.append(card, saveButton);
+        placeList.appendChild(cardWrap);
 
         const marker = markerById.get(place.id);
         if (marker) {
@@ -975,6 +1154,9 @@
           currentUserLocation = userLocation;
           if (selectedPlace) {
             detailsDistance.textContent = distanceFromUser(selectedPlace);
+            document.getElementById("details-travel").textContent = distanceFromUser(selectedPlace) + " · Rough walk: about " + estimatedWalkMinutes(selectedPlace) + " min. This estimate follows straight-line distance; hills and route conditions can change it. Driving time is shown in Google Maps.";
+            document.getElementById("details-walk-directions").href = directionsUrl(selectedPlace, "walking");
+            document.getElementById("details-drive-directions").href = directionsUrl(selectedPlace, "driving");
             detailsLocate.hidden = true;
             map.fitBounds(
               L.latLngBounds([userLocation, [selectedPlace.lat, selectedPlace.lng]]),
@@ -1002,6 +1184,11 @@
 
     searchInput.addEventListener("input", renderPlaces);
     categorySelect.addEventListener("change", renderPlaces);
+    openNowFilter.addEventListener("change", renderPlaces);
+    savedOnlyFilter.addEventListener("change", renderPlaces);
+    window.setInterval(function () {
+      if (openNowFilter.checked && !document.querySelector(".filters :focus, .place-list :focus")) renderPlaces();
+    }, 60000);
     document.getElementById("locate-button").addEventListener("click", findMyLocation);
     document.getElementById("details-close").addEventListener("click", function () {
       closePlaceDetails();
