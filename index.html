@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f2">
   <title>Explore Baguio | Interactive Map</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="preconnect" href="https://server.arcgisonline.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -237,6 +240,63 @@
       .popup-category { font-size: 10px; }
       .leaflet-popup-content .popup-description { margin: 5px 0; font-size: 11px; line-height: 1.35; }
       .popup-credit { font-size: 9px; }
+    }
+
+    /* A quiet, editorial palette keeps the map and destination photography in focus. */
+    :root {
+      --ink: #26362f;
+      --muted: #7a827b;
+      --green: #657c69;
+      --green-dark: #3e5b49;
+      --paper: #fffefa;
+      --line: #e9e8df;
+      --warm: #f7f6f0;
+      --shadow: 0 22px 60px rgba(48, 59, 48, .09);
+    }
+    body { font-family: "DM Sans", "Segoe UI", sans-serif; background: #f7f6f0; }
+    .topbar { padding-top: 18px; padding-bottom: 18px; background: rgba(255, 254, 250, .92); }
+    .brand { gap: 13px; }
+    .brand-mark { width: 44px; height: 44px; border: 1px solid #e5e8dd; border-radius: 50%; background: #f0f1e9; font-size: 20px; }
+    .brand-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -.3px; }
+    .brand-subtitle { font-size: 11px; letter-spacing: .02em; }
+    .topbar-note { font-size: 12px; letter-spacing: .01em; }
+    .status-dot { background: #879c7d; }
+    main { padding-top: 38px; padding-bottom: 30px; }
+    .intro { margin-bottom: 25px; }
+    .eyebrow { color: #77836e; font-size: 10px; letter-spacing: 2.1px; }
+    h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(38px, 5vw, 58px); font-weight: 500; letter-spacing: -1.7px; line-height: .98; }
+    h1::after { content: ""; display: inline-block; width: 42px; height: 1px; margin: 0 0 9px 15px; background: #b8bba9; }
+    .intro-copy { max-width: 540px; margin-top: 11px; font-size: 13px; line-height: 1.75; }
+    .map-layout { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); height: min(650px, calc(100vh - 265px)); min-height: 470px; border-color: #e6e5dc; border-radius: 5px; box-shadow: var(--shadow); }
+    .sidebar { background: var(--paper); }
+    .sidebar-head { padding: 23px 21px 16px; }
+    .sidebar-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 23px; font-weight: 600; }
+    .place-count { font-size: 11px; }
+    .search-input, .category-select { height: 41px; border-color: #e9e8e1; border-radius: 3px; background: #fbfaf6; font-size: 12px; }
+    .search-input:focus, .category-select:focus { border-color: #a9b59f; box-shadow: 0 0 0 3px rgba(130, 148, 116, .12); }
+    .place-list { padding: 2px 12px 14px; }
+    .place-card { gap: 13px; padding: 10px; border-radius: 3px; }
+    .place-card:hover { background: #f7f7f1; }
+    .place-card.active { border-color: #e4e7dc; background: #f2f3eb; }
+    .place-photo, .place-emoji { width: 61px; height: 54px; flex-basis: 61px; border-radius: 2px; }
+    .place-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 17px; font-weight: 600; }
+    .place-category { margin-top: 2px; font-size: 10px; letter-spacing: .025em; }
+    .card-arrow { font-size: 20px; }
+    .map-label { top: 17px; left: 17px; border-radius: 3px; box-shadow: 0 4px 16px rgba(48,59,48,.09); font-size: 11px; letter-spacing: .03em; }
+    .locate-button { right: 17px; bottom: 20px; border-radius: 3px; color: var(--green-dark); font-size: 11px; letter-spacing: .01em; }
+    .leaflet-popup-content-wrapper { border-radius: 3px; }
+    .popup-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }
+    footer { font-size: 10px; letter-spacing: .015em; }
+    @media (max-width: 760px) {
+      main { padding-top: 28px; }
+      .map-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 42%) 1fr; height: min(760px, calc(100vh - 270px)); min-height: 560px; }
+      .sidebar-head { padding: 14px 16px 10px; }
+      .sidebar-title { font-size: 20px; }
+    }
+    @media (max-width: 420px) {
+      h1 { font-size: 39px; }
+      h1::after { display: none; }
+      .map-layout { height: calc(100vh - 255px); min-height: 500px; }
     }
   </style>
 </head>
