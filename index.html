@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <meta name="google-maps-demo-key" content="__GOOGLE_MAPS_DEMO_KEY__">
-  <link rel="preconnect" href="https://maps.googleapis.com">
-  <link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       color-scheme: light;
@@ -155,10 +155,6 @@
 
     .map-panel { position: relative; min-width: 0; min-height: 0; }
     #map { width: 100%; height: 100%; background: #e8eee8; }
-    .map-loading { position: absolute; z-index: 600; top: 50%; left: 50%; width: min(340px, calc(100% - 32px)); padding: 14px 16px; transform: translate(-50%, -50%); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; text-align: center; }
-    .map-loading[hidden] { display: none; }
-    .map-loading a { color: var(--green); font-weight: 700; }
-    .user-location-dot { display: block; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #3979e3; box-shadow: 0 2px 8px rgba(0, 0, 0, .42); }
     .places-toggle, .places-close { display: none; }
     .map-label {
       position: absolute;
@@ -211,17 +207,12 @@
     }
     .map-message[hidden] { display: none; }
 
+    .leaflet-popup-content-wrapper { border-radius: 13px; }
     .popup-title { margin: 0 0 4px; color: var(--ink); font-size: 14px; font-weight: 800; }
     .popup-category { color: var(--muted); font-size: 11px; }
     .popup-photo { display: block; width: 250px; max-width: 100%; height: 140px; margin: 0 0 8px; border-radius: 9px; object-fit: cover; }
     .popup-description { margin: 8px 0 5px; color: var(--ink); font-size: 12px; line-height: 1.45; }
     .popup-credit { color: var(--muted); font-size: 10px; }
-    .gm-style .popup-title, .gm-style .popup-description { color: #20352d; }
-    .gm-style .popup-category, .gm-style .popup-credit { color: #68786d; }
-    .gm-style .popup-section-title { color: #214c37; }
-    .gm-style .popup-history { color: #536257; }
-    .gm-style .popup-source { color: #497553; }
-    .gm-style .popup-directions { background: #e8f1e6; color: #214c37; }
 
     footer { padding: 0 5vw 18px; color: var(--muted); font-size: 11px; }
 
@@ -244,10 +235,11 @@
       .map-layout { height: calc(100vh - 220px); min-height: 500px; }
       .filters { grid-template-columns: 1fr; }
       .map-layout { grid-template-rows: minmax(220px, 38%) 1fr; }
+      .leaflet-popup-content { width: 180px !important; margin: 8px 10px; }
       .popup-photo { display: none; }
-      .popup-title { margin: 0 0 3px; font-size: 12px; }
+      .leaflet-popup-content .popup-title { margin: 0 0 3px; font-size: 12px; }
       .popup-category { font-size: 10px; }
-      .popup-description { margin: 5px 0; font-size: 11px; line-height: 1.35; }
+      .leaflet-popup-content .popup-description { margin: 5px 0; font-size: 11px; line-height: 1.35; }
       .popup-credit { font-size: 9px; }
     }
 
@@ -296,6 +288,7 @@
     .card-arrow { font-size: 20px; }
     .map-label { top: 17px; left: 17px; border-radius: 6px; color: var(--green-dark); box-shadow: 0 4px 16px rgba(35,72,48,.12); font-size: 11px; letter-spacing: .03em; }
     .locate-button { right: 17px; bottom: 20px; border-radius: 6px; color: var(--green-dark); font-size: 11px; letter-spacing: .01em; }
+    .leaflet-popup-content-wrapper { border-radius: 3px; }
     .popup-title { font-family: "DM Sans", sans-serif; font-size: 16px; font-weight: 700; }
     .popup-section-title { margin: 10px 0 3px; color: var(--green-dark); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .popup-history { margin: 0 0 7px; color: #536257; font-size: 11px; line-height: 1.5; }
@@ -307,8 +300,9 @@
     .popup-directions { display: inline-flex; margin: 6px 8px 2px 0; padding: 7px 10px; border-radius: 4px; background: #e8f1e6; color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
     .popup-directions:hover { background: #dcebd9; }
     .marker-pin-art { display: block; width: 30px; height: 40px; transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 2px 4px rgba(16, 53, 32, .32)); }
-    .marker-pin-art:hover, .marker-pin-art.is-active { transform: translateY(-2px) scale(1.08); }
+    .place-marker-icon:hover .marker-pin-art, .place-marker-icon.is-active .marker-pin-art { transform: translateY(-2px) scale(1.08); }
     .map-pin-svg { display: block; width: 30px; height: 40px; overflow: visible; }
+    .leaflet-div-icon.place-marker-icon { border: 0; background: transparent; }
     footer { font-size: 10px; letter-spacing: .015em; }
     @media (max-width: 760px) {
       main { padding-top: 28px; }
@@ -365,6 +359,7 @@
       .map-label { top: 10px; right: 8px; }
       .locate-button { right: 8px; bottom: 10px; }
       .map-message { right: 8px; bottom: 54px; }
+      .leaflet-popup-content { max-height: 48vh; overflow-y: auto; }
       .popup-photo { display: block; width: 100%; height: 100px; }
     }
 
@@ -422,6 +417,8 @@
     .map-message { right: 14px; bottom: 82px; }
     .places-toggle { bottom: 14px; left: 14px; }
     footer { display: none; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--paper); color: var(--ink); }
+    .leaflet-bar a, .leaflet-bar a:hover { background: var(--paper); color: var(--ink); border-color: var(--line); }
     html[data-theme="dark"] .topbar { background: #101812; border-bottom-color: #293a2d; }
     html[data-theme="dark"] .brand-subtitle { color: #b3c4b6; }
     html[data-theme="dark"] .theme-toggle { border-color: #49624f; background: #243a2a; color: #e5efe5; }
@@ -435,9 +432,12 @@
     html[data-theme="dark"] .places-close { border-color: var(--line); background: var(--field); color: var(--ink); }
     html[data-theme="dark"] .places-toggle, html[data-theme="dark"] .locate-button { border: 1px solid #3c5744; background: #1b2a21; color: #e5efe5; }
     html[data-theme="dark"] .map-label { border-color: #344a3a; background: #1b2a21; color: #e5efe5; }
+    html[data-theme="dark"] .popup-history { color: #bdc9bf; }
+    html[data-theme="dark"] .popup-directions { background: #304b36; color: #e5efe5; }
     body, .topbar, .theme-toggle, .map-label, .locate-button, .places-toggle, .sidebar, .place-details {
       transition: background-color .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease;
     }
+    .leaflet-bar a, .leaflet-bar a:hover { transition: background-color .18s ease, color .18s ease; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
@@ -472,6 +472,8 @@
       .place-category { margin-top: 2px; font-size: 9px; }
       .place-fact, .card-arrow { display: none; }
       .map-label { top: 12px; left: 12px; }
+      .leaflet-top.leaflet-left { right: 10px; left: auto; }
+      .map-layout.places-open .leaflet-control-zoom,
       .map-layout.places-open .locate-button,
       .map-layout.places-open .map-label { display: none; }
       .map-layout.details-open .places-toggle,
@@ -584,7 +586,6 @@
           <button class="places-toggle" id="places-toggle" type="button" aria-controls="places-sidebar" aria-expanded="false"><span aria-hidden="true">☷</span> Places</button>
           <div class="map-label"><span aria-hidden="true">📍</span> Baguio City · Benguet</div>
           <div id="map" role="application" aria-label="Map showing places in Baguio City"></div>
-          <div class="map-loading" id="map-loading" role="status">Loading Google Maps…</div>
           <div class="map-message" id="map-message" role="status" hidden></div>
           <section class="place-details" id="place-details" aria-label="Selected place details" hidden>
             <div class="details-grab-area">
@@ -618,9 +619,10 @@
         </div>
       </section>
     </main>
-    <footer>Map data © Google · Local place notes: Baguio VISITA and UNESCO · Photo credits linked to Wikimedia Commons.</footer>
+    <footer>Map tiles © Esri · Local place notes: Baguio VISITA and UNESCO · Photo credits linked to Wikimedia Commons.</footer>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const places = [
       { id: "burnham", name: "Burnham Park", category: "Parks & nature", emoji: "🚣", lat: 16.4080101, lng: 120.5959849, description: "A favorite city park with a lake, gardens, and open paths.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg/960px-Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Burnham_Park_Rose_Garden_with_city_hall_view_(Baguio_City;_12-04-2022).jpg" },
@@ -649,14 +651,14 @@
       Object.assign(place, placeDetails[place.id] || {});
     });
 
-    let map = null;
-    let infoWindow = null;
-    let AdvancedMarkerElement = null;
-    let locationMarker = null;
+    const map = L.map("map", { scrollWheelZoom: true }).setView([16.412, 120.602], 14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 20,
+      attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>'
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
     const markerById = new Map();
-    const markerContentById = new Map();
-    const popupById = new Map();
-    const mapLoading = document.getElementById("map-loading");
     const placeList = document.getElementById("place-list");
     const searchInput = document.getElementById("search-input");
     const categorySelect = document.getElementById("category-select");
@@ -681,80 +683,6 @@
     let handleWasDragged = false;
     let activePlaceId = null;
     let messageTimer;
-
-    function closeMapInfo() {
-      if (infoWindow) infoWindow.close();
-    }
-
-    function loadGoogleMapsApi(key) {
-      return new Promise(function (resolve, reject) {
-        const callbackName = "baguioGoogleMapsReady";
-        window[callbackName] = function () {
-          delete window[callbackName];
-          resolve();
-        };
-        const script = document.createElement("script");
-        script.async = true;
-        script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&libraries=marker&callback=" + callbackName;
-        script.onerror = function () {
-          delete window[callbackName];
-          reject(new Error("Google Maps JavaScript API could not be loaded."));
-        };
-        document.head.appendChild(script);
-      });
-    }
-
-    function setMapLoadError(message) {
-      mapLoading.textContent = message;
-      mapLoading.hidden = false;
-    }
-
-    async function initializeGoogleMap() {
-      const key = document.querySelector('meta[name="google-maps-demo-key"]').content.trim();
-      if (!key || key === "__GOOGLE_MAPS_DEMO_KEY__") {
-        mapLoading.innerHTML = 'Add a no-cost <a href="https://developers.google.com/maps/documentation/javascript/demo-key" target="_blank" rel="noopener noreferrer">Google Maps Demo Key</a> as the GOOGLE_MAPS_DEMO_KEY GitHub Actions secret to display the map.';
-        mapLoading.hidden = false;
-        return;
-      }
-
-      try {
-        await loadGoogleMapsApi(key);
-        const libraries = await Promise.all([
-          google.maps.importLibrary("maps"),
-          google.maps.importLibrary("marker"),
-          google.maps.importLibrary("core")
-        ]);
-        const MapClass = libraries[0].Map;
-        AdvancedMarkerElement = libraries[1].AdvancedMarkerElement;
-        const ColorScheme = libraries[2].ColorScheme;
-        map = new MapClass(document.getElementById("map"), {
-          center: { lat: 16.412, lng: 120.602 },
-          zoom: 14,
-          mapId: "DEMO_MAP_ID",
-          colorScheme: ColorScheme.LIGHT,
-          mapTypeControl: false,
-          fullscreenControl: false,
-          streetViewControl: false,
-          clickableIcons: false,
-          zoomControl: true,
-          zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_TOP },
-          gestureHandling: "greedy"
-        });
-        infoWindow = new google.maps.InfoWindow();
-        places.forEach(createMarker);
-        renderPlaces();
-        const bounds = new google.maps.LatLngBounds();
-        places.forEach(function (place) { bounds.extend({ lat: place.lat, lng: place.lng }); });
-        map.fitBounds(bounds, 36);
-        mapLoading.hidden = true;
-      } catch (error) {
-        setMapLoadError("Google Maps could not load. Check the demo key, enabled Maps JavaScript API, and refresh.");
-      }
-    }
-
-    window.gm_authFailure = function () {
-      setMapLoadError("Google Maps rejected the demo key. Check your GitHub Actions secret and refresh.");
-    };
 
     function setTheme(theme) {
       const isDark = theme === "dark";
@@ -817,7 +745,7 @@
     function showPlaceDetails(place) {
       selectedPlace = place;
       setPlacesOpen(false);
-      closeMapInfo();
+      map.closePopup();
       mapLayout.classList.add("details-open");
       detailsPanel.hidden = false;
       setPlaceDetailsExpanded(false);
@@ -858,22 +786,17 @@
 
     function selectPlace(place) {
       activePlaceId = place.id;
-      if (map) {
-        map.panTo({ lat: place.lat, lng: place.lng });
-        if (map.getZoom() < 15) map.setZoom(15);
-      }
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      map.setView([place.lat, place.lng], Math.max(map.getZoom(), 15), { animate: !reduceMotion, duration: .42 });
       const isMobile = window.matchMedia("(max-width: 760px)").matches;
       if (isMobile) {
         setPlacesOpen(false);
-        closeMapInfo();
+        map.closePopup();
       }
       renderPlaces();
       const marker = markerById.get(place.id);
       if (isMobile) showPlaceDetails(place);
-      else if (marker && infoWindow) {
-        infoWindow.setContent(popupById.get(place.id));
-        infoWindow.open({ map: map, anchor: marker });
-      }
+      else if (marker) marker.openPopup();
     }
 
     function createMarker(place) {
@@ -952,31 +875,23 @@
         popup.appendChild(credit);
       }
 
-      const markerContent = document.createElement("span");
-      markerContent.className = "marker-pin-art";
-      markerContent.setAttribute("aria-hidden", "true");
-      markerContent.innerHTML = '<svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg>';
-      const marker = new AdvancedMarkerElement({
-        map: null,
-        position: { lat: place.lat, lng: place.lng },
-        title: place.name,
-        content: markerContent,
-        gmpClickable: true
+      const markerIcon = L.divIcon({
+        className: "place-marker-icon",
+        html: '<span class="marker-pin-art" aria-hidden="true"><svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg></span>',
+        iconSize: [30, 40],
+        iconAnchor: [15, 40],
+        popupAnchor: [0, -38]
       });
-      marker.addEventListener("gmp-click", function () {
+      const marker = L.marker([place.lat, place.lng], { icon: markerIcon }).bindPopup(popup);
+      marker.on("click", function () {
         activePlaceId = place.id;
         renderPlaces();
         if (window.matchMedia("(max-width: 760px)").matches) {
           setPlacesOpen(false);
           showPlaceDetails(place);
-        } else if (infoWindow) {
-          infoWindow.setContent(popup);
-          infoWindow.open({ map: map, anchor: marker });
         }
       });
       markerById.set(place.id, marker);
-      markerContentById.set(place.id, markerContent);
-      popupById.set(place.id, popup);
       return marker;
     }
 
@@ -991,12 +906,7 @@
 
       placeCount.textContent = filteredPlaces.length + (filteredPlaces.length === 1 ? " place" : " places");
       placeList.replaceChildren();
-      const visibleIds = new Set(filteredPlaces.map(function (place) { return place.id; }));
-      markerById.forEach(function (marker, id) {
-        marker.map = map && visibleIds.has(id) ? map : null;
-        marker.zIndex = id === activePlaceId ? 300 : 0;
-        markerContentById.get(id).classList.toggle("is-active", id === activePlaceId);
-      });
+      markerLayer.clearLayers();
 
       if (filteredPlaces.length === 0) {
         const emptyState = document.createElement("div");
@@ -1042,14 +952,17 @@
         });
         placeList.appendChild(card);
 
+        const marker = markerById.get(place.id);
+        if (marker) {
+          marker.setZIndexOffset(place.id === activePlaceId ? 300 : 0);
+          marker.addTo(markerLayer);
+          const markerElement = marker.getElement();
+          if (markerElement) markerElement.classList.toggle("is-active", place.id === activePlaceId);
+        }
       });
     }
 
     function findMyLocation() {
-      if (!map || !AdvancedMarkerElement) {
-        showMessage("The map is still loading. Try again in a moment.");
-        return;
-      }
       if (!navigator.geolocation) {
         showMessage("Location is not available in this browser.");
         return;
@@ -1058,29 +971,26 @@
       showMessage("Finding your location...");
       navigator.geolocation.getCurrentPosition(
         function (position) {
-          const userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-          currentUserLocation = [userLocation.lat, userLocation.lng];
+          const userLocation = [position.coords.latitude, position.coords.longitude];
+          currentUserLocation = userLocation;
           if (selectedPlace) {
             detailsDistance.textContent = distanceFromUser(selectedPlace);
             detailsLocate.hidden = true;
-          }
-          map.panTo(userLocation);
-          map.setZoom(15);
-          if (!locationMarker) {
-            const locationContent = document.createElement("span");
-            locationContent.className = "user-location-dot";
-            locationContent.setAttribute("aria-hidden", "true");
-            locationMarker = new AdvancedMarkerElement({
-              map: map,
-              position: userLocation,
-              title: "You are here",
-              content: locationContent,
-              zIndex: 1000
-            });
+            map.fitBounds(
+              L.latLngBounds([userLocation, [selectedPlace.lat, selectedPlace.lng]]),
+              { paddingTopLeft: [36, 36], paddingBottomRight: [36, 190], maxZoom: 15, animate: true }
+            );
           } else {
-            locationMarker.position = userLocation;
-            locationMarker.map = map;
+            map.setView(userLocation, 15, { animate: true });
           }
+          const locationMarker = L.circleMarker(userLocation, {
+            radius: 8,
+            color: "#ffffff",
+            weight: 3,
+            fillColor: "#3979e3",
+            fillOpacity: 1
+          }).addTo(map);
+          if (!selectedPlace) locationMarker.bindPopup("You are here").openPopup();
           showMessage("Your location is shown on the map.");
         },
         function () {
@@ -1139,11 +1049,18 @@
     });
     window.addEventListener("resize", function () {
       if (window.innerWidth > 760) setPlacesOpen(false);
+      window.requestAnimationFrame(function () {
+        map.invalidateSize({ pan: false });
+      });
     });
     setPlacesOpen(false);
 
+    places.forEach(createMarker);
     renderPlaces();
-    initializeGoogleMap();
+    map.fitBounds(
+      L.latLngBounds(places.map(function (place) { return [place.lat, place.lng]; })),
+      { padding: [36, 36], maxZoom: 14 }
+    );
   </script>
 </body>
 </html>
