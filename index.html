@@ -626,6 +626,122 @@
       .place-details:not(.is-expanded):not([hidden]) { height: 154px; }
       .details-close { width: 30px; height: 30px; flex-basis: 30px; }
     }
+    /* Final responsive layout and control placement. */
+    .topbar { min-height: 64px; flex: 0 0 auto; }
+    .theme-toggle { min-width: 44px; min-height: 44px; justify-content: center; }
+    .places-close, .details-close { min-width: 44px; min-height: 44px; }
+    .details-close { width: 44px; height: 44px; flex-basis: 44px; }
+    .route-controls select, .route-controls button, .details-locate, .details-directions { min-height: 44px; }
+    .save-place-button { width: 44px; height: 44px; }
+    .marker-pin-art { will-change: transform; }
+    .quick-filter { min-height: 36px; }
+    .quick-filter input { width: 18px; height: 18px; }
+    button, select, input { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid rgba(22, 119, 232, .75); outline-offset: 2px; }
+    .map-panel { min-width: 0; min-height: 0; }
+    .map-message:not([hidden]) { animation: message-in .18s ease-out both; }
+    .marker-pin-art.is-active { filter: drop-shadow(0 3px 7px rgba(16, 53, 32, .48)); }
+    .leaflet-marker-icon:focus-visible { outline: 3px solid #1677e8; outline-offset: 2px; border-radius: 50%; }
+    @keyframes message-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+    @media (min-width: 761px) {
+      .map-layout { display: grid; grid-template-columns: clamp(280px, 28vw, 360px) minmax(0, 1fr); width: 100%; height: auto; min-height: 0; flex: 1; }
+      .sidebar { position: relative; inset: auto; display: flex; width: auto; min-height: 0; grid-column: 1; grid-row: 1; visibility: visible; transform: none; border-right: 1px solid var(--line); border-radius: 0; }
+      .sidebar-head { flex: 0 0 auto; }
+      .place-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+      .map-panel { position: relative; grid-column: 2; grid-row: 1; min-height: 0; }
+      .places-toggle, .places-close { display: none !important; }
+      .map-layout.details-open .locate-button, .map-layout.details-open .map-message { visibility: hidden; pointer-events: none; }
+      .locate-button { right: 16px; bottom: 16px; min-height: 48px; padding: 0 17px; }
+      .map-message { right: 16px; bottom: 76px; }
+      .place-details:not([hidden]) { bottom: 16px; width: min(620px, calc(100% - 32px)); }
+      .place-details.is-expanded { height: min(78%, 680px); }
+      .details-gallery button { flex-basis: 118px; height: 80px; }
+    }
+    @media (max-width: 760px) {
+      html, body { width: 100%; height: 100%; min-height: 0; }
+      body { overflow: hidden; }
+      .app-shell { width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+      .topbar { min-height: 54px; padding: 5px 12px; gap: 8px; }
+      .brand { min-width: 0; gap: 8px; }
+      .brand-mark { width: 36px; height: 36px; flex: 0 0 36px; font-size: 18px; }
+      .brand-name { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+      .brand-subtitle { display: none; }
+      .theme-toggle { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; }
+      #theme-label { display: none; }
+      main { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; padding: 8px; }
+      .intro { flex: 0 0 auto; margin: 0 0 7px; }
+      h1 { font-size: clamp(20px, 5vw, 24px); line-height: 1.2; }
+      .intro-copy, .eyebrow { display: none; }
+      .map-layout { position: relative; display: block; width: 100%; height: auto; min-height: 0; flex: 1; overflow: hidden; border-radius: 20px; }
+      .map-panel { position: absolute; inset: 0; }
+      .leaflet-container { width: 100%; height: 100%; }
+      .leaflet-popup { display: none !important; }
+      .leaflet-top.leaflet-right { top: 8px; right: 8px; }
+      .leaflet-control-layers, .leaflet-control-zoom { margin: 4px !important; }
+      .leaflet-control-zoom a, .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+      .leaflet-control-layers-expanded { max-width: min(230px, calc(100vw - 32px)); max-height: min(52vh, 360px); overflow: auto; }
+      .map-layout.places-open .leaflet-top.leaflet-right { visibility: hidden; }
+      .sidebar { position: absolute; z-index: 700; top: 10px; right: auto; bottom: 10px; left: 10px; display: flex; width: min(88%, 360px); min-width: 0; min-height: 0; visibility: hidden; transform: translateX(calc(-100% - 18px)); border: 1px solid rgba(191, 207, 192, .85); border-radius: 22px; background: rgba(255, 254, 250, .96); box-shadow: 0 12px 34px rgba(20, 45, 31, .22); transition: transform .24s cubic-bezier(.2,.8,.2,1), visibility .24s; }
+      .map-layout.places-open .sidebar { visibility: visible; transform: translateX(0); }
+      .sidebar-head { flex: 0 0 auto; padding: 14px 12px 10px; }
+      .sidebar-title-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 3px 8px; }
+      .sidebar-title-row > div { grid-column: 1; grid-row: 1; min-width: 0; }
+      .sidebar-title { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+      .place-count { grid-column: 1; grid-row: 2; font-size: 11px; }
+      .places-close { display: grid; width: 44px; height: 44px; grid-column: 2; grid-row: 1 / 3; place-items: center; padding: 0; border-radius: 50%; }
+      .filters { grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 10px; }
+      .search-input, .category-select { height: 44px; min-width: 0; }
+      .quick-filters { gap: 8px; }
+      .quick-filter { flex: 1 1 auto; }
+      .place-list { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 2px; overflow-x: hidden; overflow-y: auto; padding: 2px 8px 10px; overscroll-behavior: contain; }
+      .place-card { min-height: 64px; flex: 0 0 64px; gap: 10px; padding: 7px 48px 7px 7px; }
+      .place-photo, .place-emoji { width: 48px; height: 46px; flex-basis: 48px; border-radius: 11px; }
+      .place-name { font-size: 13px; }
+      .place-category { margin-top: 2px; font-size: 10px; }
+      .place-fact, .card-arrow { display: none; }
+      .save-place-button { top: 50%; right: 4px; width: 44px; height: 44px; transform: translateY(-50%); }
+      .places-toggle { position: absolute; z-index: 650; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; display: inline-flex; min-width: 46px; min-height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,254,250,.96); color: var(--green-dark); box-shadow: 0 7px 22px rgba(20,45,31,.2); font-size: 13px; font-weight: 700; transition: transform .16s ease, background .16s ease; }
+      .locate-button { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); min-height: 48px; padding: 0 14px; border-radius: 999px; font-size: 12px; }
+      .map-layout.places-open .locate-button, .map-layout.details-open .places-toggle, .map-layout.details-open .locate-button { visibility: hidden; pointer-events: none; }
+      .map-message:not([hidden]) { top: 62px; right: 12px; bottom: auto; left: 12px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; text-align: center; }
+      .place-details:not([hidden]) { right: 8px; bottom: max(10px, env(safe-area-inset-bottom)); left: 8px; width: auto; height: 158px; max-height: calc(100% - 20px); transform: none; border-radius: 23px; }
+      .place-details.is-expanded { top: 8px; height: auto; max-height: calc(100% - 16px); }
+      .details-grab-area, .details-handle { height: 30px; flex-basis: 30px; }
+      .details-summary { min-height: 76px; gap: 10px; padding: 0 12px 8px; }
+      .details-thumb { width: 72px; height: 58px; flex-basis: 72px; }
+      .details-summary-copy h2 { font-size: 14px; }
+      .details-summary-copy p { font-size: 10px; }
+      .details-close { width: 42px; height: 42px; flex-basis: 42px; }
+      .details-content { padding: 2px 14px 18px; }
+      .details-photo { max-height: min(32vh, 210px); }
+      .details-gallery button { flex-basis: 100px; height: 68px; }
+      .route-controls { gap: 7px; }
+      .route-controls select, .route-controls button { min-height: 44px; }
+      footer { display: none; }
+      html[data-theme="dark"] .sidebar { border-color: #344a3a; background: rgba(27,42,33,.97); }
+      html[data-theme="dark"] .places-toggle { border-color: #3c5744; background: rgba(27,42,33,.97); color: #e5efe5; }
+    }
+    @media (max-width: 380px) {
+      .topbar { min-height: 50px; padding-inline: 8px; }
+      main { padding: 6px; }
+      .map-layout { border-radius: 16px; }
+      .sidebar { left: 7px; width: min(92%, 350px); }
+      .places-toggle { left: 9px; padding-inline: 13px; }
+      .locate-button { right: 9px; padding-inline: 11px; }
+      .place-details:not([hidden]) { right: 6px; left: 6px; }
+    }
+    @media (max-height: 560px) and (max-width: 760px) {
+      .topbar { min-height: 48px; }
+      .brand-mark, .theme-toggle { width: 40px; height: 40px; }
+      .intro { margin-bottom: 4px; }
+      h1 { font-size: 19px; }
+      .places-toggle, .locate-button { min-height: 44px; }
+      .place-details.is-expanded { top: 6px; max-height: calc(100% - 12px); }
+      .sidebar { top: 7px; bottom: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
@@ -646,7 +762,6 @@
 
     <main>
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">Baguio City · Benguet</p>
         <h1 id="page-title">Explore Baguio</h1>
         <p class="intro-copy">Pine parks, local food, and Cordilleran heritage—all on one map.</p>
       </section>
@@ -689,7 +804,6 @@
 
         <div class="map-panel">
           <button class="places-toggle" id="places-toggle" type="button" aria-controls="places-sidebar" aria-expanded="false"><span aria-hidden="true">☷</span> Places</button>
-          <div class="map-label"><span aria-hidden="true">📍</span> Baguio City · Benguet</div>
           <div id="map" role="application" aria-label="Map showing places in Baguio City"></div>
           <div class="map-message" id="map-message" role="status" hidden></div>
           <section class="place-details" id="place-details" aria-label="Selected place details" hidden>
@@ -869,8 +983,6 @@
       // Saved places still work for this visit when browser storage is unavailable.
     }
 
-    function closeMapInfo() { map.closePopup(); }
-
     function initializeLeafletMap() {
       places.forEach(createMarker);
       renderPlaces();
@@ -986,7 +1098,6 @@
       selectedPlace = place;
       clearRoute();
       setPlacesOpen(false);
-      closeMapInfo();
       mapLayout.classList.add("details-open");
       detailsPanel.hidden = false;
       setPlaceDetailsExpanded(false);
@@ -1070,109 +1181,14 @@
     }
 
     function createMarker(place) {
-      const popup = document.createElement("div");
-      if (place.image) {
-        const image = document.createElement("img");
-        image.className = "popup-photo";
-        image.src = place.image;
-        image.alt = place.name;
-        image.addEventListener("error", function () {
-          image.remove();
-        });
-        popup.appendChild(image);
-      }
-
-      const title = document.createElement("p");
-      title.className = "popup-title";
-      title.textContent = place.emoji + " " + place.name;
-      popup.appendChild(title);
-
-      const category = document.createElement("span");
-      category.className = "popup-category";
-      category.textContent = place.category;
-      popup.appendChild(category);
-
-      const description = document.createElement("p");
-      description.className = "popup-description";
-      description.textContent = place.description;
-      popup.appendChild(description);
-
-      const factHeading = document.createElement("p");
-      factHeading.className = "popup-section-title";
-      factHeading.textContent = "Quick fact";
-      popup.appendChild(factHeading);
-
-      const fact = document.createElement("p");
-      fact.className = "popup-history";
-      fact.textContent = place.fact;
-      popup.appendChild(fact);
-
-      const historyHeading = document.createElement("p");
-      historyHeading.className = "popup-section-title";
-      historyHeading.textContent = "A little history";
-      popup.appendChild(historyHeading);
-
-      const history = document.createElement("p");
-      history.className = "popup-history";
-      history.textContent = place.history;
-      popup.appendChild(history);
-
-      const visitHeading = document.createElement("p");
-      visitHeading.className = "popup-section-title";
-      visitHeading.textContent = "Plan your visit";
-      popup.appendChild(visitHeading);
-
-      const visitSummary = document.createElement("p");
-      visitSummary.className = "popup-history";
-      visitSummary.textContent = "Hours: " + place.visit.hoursText + " · Entry: " + place.visit.feeText;
-      popup.appendChild(visitSummary);
-
-      const visitSource = document.createElement("a");
-      visitSource.className = "popup-source";
-      visitSource.href = place.visit.source;
-      visitSource.target = "_blank";
-      visitSource.rel = "noopener noreferrer";
-      visitSource.textContent = "Official hours, fees & access notes";
-      popup.appendChild(visitSource);
-
-      const traceButton = document.createElement("button");
-      traceButton.className = "popup-directions";
-      traceButton.type = "button";
-      traceButton.textContent = "Trace route here";
-      traceButton.addEventListener("click", function () { traceRoute(place, routeModeSelect.value); });
-      popup.appendChild(traceButton);
-
-      if (place.source) {
-        const source = document.createElement("a");
-        source.className = "popup-source";
-        source.href = place.source;
-        source.target = "_blank";
-        source.rel = "noopener noreferrer";
-        source.textContent = "Read more about this place";
-        popup.appendChild(source);
-      }
-
-      if (place.photoSource) {
-        const credit = document.createElement("a");
-        credit.className = "popup-credit";
-        credit.href = place.photoSource;
-        credit.target = "_blank";
-        credit.rel = "noopener noreferrer";
-        credit.textContent = "Photo source: Wikimedia Commons";
-        popup.appendChild(credit);
-      }
-
       const markerIcon = L.divIcon({
         className: "place-marker-icon",
         html: '<span class="marker-pin-art" aria-hidden="true"><svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg></span>',
         iconSize: [30, 40],
-        iconAnchor: [15, 40],
-        popupAnchor: [0, -36]
+        iconAnchor: [15, 40]
       });
       const marker = L.marker([place.lat, place.lng], { icon: markerIcon, title: place.name, riseOnHover: true, keyboard: true });
-      marker.on("click", function () {
-        selectPlace(place);
-      });
+      marker.on("click", function () { selectPlace(place); });
       markerById.set(place.id, marker);
       return marker;
     }
@@ -1346,7 +1362,6 @@
           stepsList.appendChild(item);
         });
         stepsList.hidden = stepsList.children.length === 0;
-        map.closePopup();
         showMessage("Route traced to " + place.name + ".");
         if (selectedPlace && selectedPlace.id === place.id) {
           document.getElementById("details-travel").textContent = routeSummary.textContent;
@@ -1377,7 +1392,6 @@
             locationMarker.setLatLng(currentUserLocation);
           }
 
-          map.closePopup();
           map.invalidateSize({ pan: false });
           if (selectedPlace) {
             setPlaceDetailsExpanded(false);
@@ -1414,8 +1428,10 @@
     }, 60000);
     document.getElementById("locate-button").addEventListener("click", findMyLocation);
     document.getElementById("details-close").addEventListener("click", function () {
+      const previousPlace = selectedPlace;
       closePlaceDetails();
-      placesToggle.focus();
+      if (window.matchMedia("(max-width: 760px)").matches) placesToggle.focus();
+      else if (previousPlace && markerById.has(previousPlace.id)) markerById.get(previousPlace.id).getElement()?.focus();
     });
     detailsLocate.addEventListener("click", findMyLocation);
     detailsHandle.addEventListener("pointerdown", function (event) {
@@ -1457,9 +1473,17 @@
       setPlacesOpen(false);
       placesToggle.focus();
     });
-    window.addEventListener("resize", function () {
+    let mapResizeFrame = 0;
+    function handleViewportResize() {
       if (window.innerWidth > 760) setPlacesOpen(false);
-    });
+      if (mapResizeFrame) return;
+      mapResizeFrame = requestAnimationFrame(function () {
+        mapResizeFrame = 0;
+        map.invalidateSize({ pan: false });
+      });
+    }
+    window.addEventListener("resize", handleViewportResize, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", handleViewportResize, { passive: true });
     setPlacesOpen(false);
 
     initializeLeafletMap();
