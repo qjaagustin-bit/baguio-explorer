@@ -610,6 +610,7 @@
     @keyframes details-sheet-in { from { opacity: 0; } to { opacity: 1; } }
     @media (max-width: 760px) {
       h1 { font-size: 24px; letter-spacing: -.7px; }
+      .leaflet-popup { display: none !important; }
       .sidebar { border-radius: 22px; background: rgba(255,254,250,.92); }
       .places-toggle, .locate-button { box-shadow: 0 8px 24px rgba(26, 53, 37, .20); }
       .place-details:not([hidden]) { right: 8px; bottom: max(12px, env(safe-area-inset-bottom)); left: 8px; width: auto; transform: none; }
@@ -1064,15 +1065,7 @@
     function selectPlace(place) {
       activePlaceId = place.id;
       map.flyTo([place.lat, place.lng], Math.max(map.getZoom(), 15), { duration: .55 });
-      const isMobile = window.matchMedia("(max-width: 760px)").matches;
-      if (isMobile) {
-        setPlacesOpen(false);
-        closeMapInfo();
-        showPlaceDetails(place);
-      } else {
-        const marker = markerById.get(place.id);
-        if (marker) marker.openPopup();
-      }
+      showPlaceDetails(place);
       renderPlaces();
     }
 
@@ -1177,14 +1170,8 @@
         popupAnchor: [0, -36]
       });
       const marker = L.marker([place.lat, place.lng], { icon: markerIcon, title: place.name, riseOnHover: true, keyboard: true });
-      marker.bindPopup(popup, { maxWidth: 300, maxHeight: 430, autoPanPadding: [24, 24] });
       marker.on("click", function () {
-        activePlaceId = place.id;
-        renderPlaces();
-        if (window.matchMedia("(max-width: 760px)").matches) {
-          setPlacesOpen(false);
-          showPlaceDetails(place);
-        }
+        selectPlace(place);
       });
       markerById.set(place.id, marker);
       return marker;
