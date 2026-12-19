@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#183e32">
   <title>Explore Baguio | Interactive Map</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://unpkg.com">
   <link rel="preconnect" href="https://server.arcgisonline.com">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -278,24 +275,24 @@
       --warm: #f2f6ef;
       --shadow: 0 22px 60px rgba(29, 62, 44, .12);
     }
-    body { font-family: "DM Sans", "Segoe UI", sans-serif; background: #f2f6ef; }
+    body { background: #f2f6ef; }
     .topbar { padding-top: 16px; padding-bottom: 16px; background: #183e32; border-bottom-color: #315b47; }
     .brand { gap: 13px; }
     .brand-mark { width: 44px; height: 44px; border: 1px solid #4b7058; border-radius: 50%; background: #294f3b; font-size: 20px; }
-    .brand-name { color: #fbfff8; font-family: "DM Sans", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+    .brand-name { color: #fbfff8; font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
     .brand-subtitle { color: #c6d6c6; font-size: 11px; letter-spacing: .02em; }
     .topbar-note { color: #d7e3d5; font-size: 12px; letter-spacing: .01em; }
     .status-dot { background: #a7c393; }
     main { padding-top: 38px; padding-bottom: 30px; }
     .intro { margin-bottom: 25px; }
     .eyebrow { color: #77836e; font-size: 10px; letter-spacing: 2.1px; }
-    h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(38px, 5vw, 58px); font-weight: 700; letter-spacing: -1.7px; line-height: .98; }
+    h1 { font-size: clamp(38px, 5vw, 58px); font-weight: 700; letter-spacing: -1.7px; line-height: .98; }
     h1::after { content: ""; display: inline-block; width: 42px; height: 1px; margin: 0 0 9px 15px; background: #b8bba9; }
     .intro-copy { max-width: 540px; margin-top: 11px; font-size: 13px; line-height: 1.75; }
     .map-layout { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); height: min(650px, calc(100vh - 265px)); min-height: 470px; border-color: #e6e5dc; border-radius: 5px; box-shadow: var(--shadow); }
     .sidebar { background: var(--paper); }
     .sidebar-head { padding: 23px 21px 16px; }
-    .sidebar-title { font-family: "DM Sans", sans-serif; font-size: 18px; font-weight: 700; }
+    .sidebar-title { font-size: 18px; font-weight: 700; }
     .sidebar-kicker { margin: 0 0 5px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
     .sidebar-intro { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .place-count { font-size: 11px; }
@@ -306,7 +303,7 @@
     .place-card:hover { background: #f1f6ef; }
     .place-card.active { border-color: #c8dbc8; background: #eaf2e8; }
     .place-photo, .place-emoji { width: 74px; height: 66px; flex-basis: 74px; border-radius: 5px; }
-    .place-name { font-family: "DM Sans", sans-serif; font-size: 14px; font-weight: 700; }
+    .place-name { font-size: 14px; font-weight: 700; }
     .place-category { margin-top: 3px; font-size: 10px; letter-spacing: .025em; }
     .place-fact { display: -webkit-box; margin-top: 5px; overflow: hidden; color: #58695c; font-size: 10px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .quick-filters { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -316,7 +313,7 @@
     .card-arrow { font-size: 20px; }
     .map-label { top: 17px; left: 17px; border-radius: 6px; color: var(--green-dark); box-shadow: 0 4px 16px rgba(35,72,48,.12); font-size: 11px; letter-spacing: .03em; }
     .locate-button { right: 17px; bottom: 20px; border-radius: 6px; color: var(--green-dark); font-size: 11px; letter-spacing: .01em; }
-    .popup-title { font-family: "DM Sans", sans-serif; font-size: 16px; font-weight: 700; }
+    .popup-title { font-size: 16px; font-weight: 700; }
     .popup-section-title { margin: 10px 0 3px; color: var(--green-dark); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .popup-history { margin: 0 0 7px; color: #536257; font-size: 11px; line-height: 1.5; }
     .city-story { display: flex; align-items: flex-start; gap: 12px; max-width: 760px; margin: 17px 0 0; padding: 12px 15px; border: 1px solid #dbe7d9; border-radius: 6px; background: #eaf2e8; }
@@ -464,7 +461,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
-    @media (max-width: 760px) {
+    :root { --ios-blue: #1677e8; --ios-glass: rgba(255, 254, 250, .92); }
       .topbar { min-height: 56px; padding: 7px 12px; }
       .brand { gap: 9px; }
       .brand-mark { width: 34px; height: 34px; font-size: 17px; }
@@ -552,6 +549,37 @@
       .map-message { right: 9px; bottom: 78px; }
       .place-details:not(.is-expanded):not([hidden]) { height: 154px; }
     }
+    /* Keep the Apple-inspired finish consistent across every responsive breakpoint. */
+    :root { --ios-blue: #1677e8; --ios-glass: rgba(255, 254, 250, .92); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    .brand-name, .sidebar-title, .place-name, .popup-title { font-family: inherit; letter-spacing: -.025em; }
+    h1 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-size: clamp(30px, 3vw, 40px); font-weight: 750; letter-spacing: -1.2px; }
+    .map-layout { border: 1px solid rgba(191, 207, 192, .7); border-radius: 24px; box-shadow: 0 22px 60px rgba(29, 62, 44, .10); }
+    .sidebar { border-radius: 0; background: var(--ios-glass); backdrop-filter: blur(24px) saturate(1.45); -webkit-backdrop-filter: blur(24px) saturate(1.45); }
+    .search-input, .category-select { border-radius: 14px; }
+    .place-card { border-radius: 15px; }
+    .place-photo, .place-emoji { border-radius: 12px; }
+    .place-card.active { border-color: #c8dbc8; background: #edf5ed; }
+    .theme-toggle, .locate-button, .places-toggle { border-radius: 999px; }
+    .map-label { border-radius: 999px; background: rgba(255,255,255,.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .details-photo { border-radius: 18px; }
+    .details-close { border-radius: 50%; }
+    .details-locate, .details-directions, .route-controls select, .route-controls button { border-radius: 999px; }
+    .details-gallery { display: flex; gap: 9px; overflow-x: auto; margin: 0 0 12px; padding: 1px 0 7px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+    .details-gallery[hidden] { display: none; }
+    .details-gallery button { flex: 0 0 112px; height: 76px; overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--field); cursor: pointer; scroll-snap-align: start; }
+    .details-gallery img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .22s ease; }
+    .details-gallery button:hover img { transform: scale(1.06); }
+    .details-gallery button:focus-visible { outline: 3px solid #1677e8; outline-offset: 2px; }
+    html[data-theme="dark"] .details-gallery button { border-color: var(--line); }
+    @media (max-width: 760px) {
+      h1 { font-size: 24px; letter-spacing: -.7px; }
+      .sidebar { border-radius: 22px; background: rgba(255,254,250,.92); }
+      .places-toggle, .locate-button { box-shadow: 0 8px 24px rgba(26, 53, 37, .20); }
+      .place-details:not([hidden]) { border-radius: 24px 24px 18px 18px; }
+      .details-gallery button { flex-basis: 96px; height: 66px; }
+      html[data-theme="dark"] .sidebar { background: rgba(27,42,33,.94); }
+    }
   </style>
 </head>
 <body>
@@ -635,6 +663,7 @@
             </div>
             <div class="details-content" id="details-content" tabindex="0">
               <img class="details-photo" id="details-photo" alt="">
+              <div class="details-gallery" id="details-gallery" aria-label="More photos of this place" hidden></div>
               <p class="details-description" id="details-description"></p>
               <h3>Quick fact</h3>
               <p id="details-fact"></p>
@@ -676,7 +705,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const places = [
-      { id: "baguio-museum", name: "Baguio Museum", category: "Culture & landmarks", emoji: "\uD83C\uDFDB\uFE0F", lat: 16.40702, lng: 120.59843, description: "A city museum sharing Baguio and Cordillera heritage through artifacts and exhibits." },
+      { id: "baguio-museum", name: "Baguio Museum", category: "Culture & landmarks", emoji: "\uD83C\uDFDB\uFE0F", lat: 16.40702, lng: 120.59843, description: "A city museum sharing Baguio and Cordillera heritage through artifacts and exhibits.", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baguio%20Museum%2C%20March%202022.jpg?width=960", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_Museum,_March_2022.jpg" },
       { id: "burnham", name: "Burnham Park", category: "Parks & nature", emoji: "🚣", lat: 16.4080101, lng: 120.5959849, description: "A favorite city park with a lake, gardens, and open paths.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg/960px-Burnham_Park_Rose_Garden_with_city_hall_view_%28Baguio_City%3B_12-04-2022%29.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Burnham_Park_Rose_Garden_with_city_hall_view_(Baguio_City;_12-04-2022).jpg" },
       { id: "mines-view", name: "Mines View Park", category: "Parks & nature", emoji: "⛰️", lat: 16.4197006, lng: 120.6274987, description: "A scenic overlook with a sweeping view of the mountains.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mines_View_Park%2C_Baguio_City.jpg/960px-Mines_View_Park%2C_Baguio_City.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Mines_View_Park,_Baguio_City.jpg" },
       { id: "botanical", name: "Baguio Botanical Garden", category: "Parks & nature", emoji: "🌿", lat: 16.4141160, lng: 120.6137807, description: "A peaceful garden celebrating the region's plants and culture.", image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Baguio_Botanical_Garden%2C_March_2023.jpg/960px-Baguio_Botanical_Garden%2C_March_2023.jpg", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_Botanical_Garden,_March_2023.jpg" },
@@ -689,15 +718,15 @@
     ];
 
     const placeDetails = {
-      burnham: { fact: "A green pause downtown, with a lake, gardens, and easy walking paths.", history: "Burnham Park was part of Daniel Burnham's original plan for Baguio as a mountain city.", source: "https://visita.baguio.gov.ph/park-tickets/7?directions=1" },
-      "mines-view": { fact: "Look out over the mountain landscape and Benguet's historic mining region.", history: "The viewpoint looks toward old gold and copper mining areas in the Cordillera foothills.", source: "https://visita.baguio.gov.ph/park-tickets" },
-      botanical: { fact: "Pine shade, themed gardens, native plants, and Cordilleran cultural displays.", history: "The garden connects Baguio's green spaces with the living heritage and artistry of the Cordillera.", source: "https://visita.baguio.gov.ph/park-tickets/29?directions=1" },
-      wright: { fact: "The long pool is known as the Pool of Pines; horseback rides are a local favorite.", history: "This historic public park sits beside The Mansion in Baguio's landmark district.", source: "https://visita.baguio.gov.ph/park-tickets" },
-      "camp-john-hay": { fact: "Pine-scented paths wind through a cool forest setting and heritage core.", history: "The Camp John Hay Historical Core preserves heritage buildings and stories from an earlier chapter of Baguio's history.", source: "https://visita.baguio.gov.ph/park-tickets" },
-      cathedral: { fact: "Known for twin rose-colored spires and an elevated view over downtown Baguio.", history: "The cathedral remains one of the city's most recognizable places of worship and landmarks.", source: "https://visita.baguio.gov.ph/park-tickets" },
-      mansion: { fact: "Its gates are a favorite photo stop; the house now welcomes visitors as a Presidential Museum.", history: "Built as the summer residence of American governors-general, it later became a summer residence of Philippine presidents. Its Presidential Museum opened in 2024.", source: "https://baguiomansionhouse.gov.ph/" },
-      market: { fact: "Browse highland vegetables, local crafts, and pasalubong from across Benguet.", history: "The market reflects Baguio's role as a meeting point between the city and Cordillera farming communities.", source: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baguio%20City%20Public%20Market%2C%20Feb%202025.jpg?width=960", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg" },
-      "session-road": { fact: "A central stroll for cafes, shops, old facades, and everyday city life.", history: "Session Road grew into one of Baguio's defining downtown streets as the city developed around its civic center.", source: "https://visita.baguio.gov.ph/" }
+      burnham: { fact: "A green pause downtown, with a lake, gardens, and easy walking paths.", history: "Burnham Park was part of Daniel Burnham's original plan for Baguio as a mountain city.", source: "https://visita.baguio.gov.ph/park-tickets/7?directions=1", gallery: [{ file: "Burnham Park lake overlooking close-up (Baguio City; 12-04-2022).jpg", caption: "Burnham Park lake" }] },
+      "mines-view": { fact: "Look out over the mountain landscape and Benguet's historic mining region.", history: "The viewpoint looks toward old gold and copper mining areas in the Cordillera foothills.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio mountains at Mines View Park.JPG", caption: "Mountain view from Mines View Park" }, { file: "A beautiful view on mines view park baguio.jpg", caption: "Mines View Park lookout" }] },
+      botanical: { fact: "Pine shade, themed gardens, native plants, and Cordilleran cultural displays.", history: "The garden connects Baguio's green spaces with the living heritage and artistry of the Cordillera.", source: "https://visita.baguio.gov.ph/park-tickets/29?directions=1", gallery: [{ file: "BAGUIO BOTANICAL GARDEN.jpg", caption: "Baguio Botanical Garden" }, { file: "2025-01-03 - The Baguio Botanical Garden at night.jpg", caption: "Botanical Garden at night" }] },
+      wright: { fact: "The long pool is known as the Pool of Pines; horseback rides are a local favorite.", history: "This historic public park sits beside The Mansion in Baguio's landmark district.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "The Breathtaking Garden in Wright's Park in Baguio.jpg", caption: "Wright Park gardens" }] },
+      "camp-john-hay": { fact: "Pine-scented paths wind through a cool forest setting and heritage core.", history: "The Camp John Hay Historical Core preserves heritage buildings and stories from an earlier chapter of Baguio's history.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Camp John Hay Forest Overlooking Baguio.jpg", caption: "Camp John Hay pine forest" }, { file: "Camp John Hay Garden (12438180775).jpg", caption: "Camp John Hay garden" }] },
+      cathedral: { fact: "Known for twin rose-colored spires and an elevated view over downtown Baguio.", history: "The cathedral remains one of the city's most recognizable places of worship and landmarks.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio Cathedral.jpg", caption: "Baguio Cathedral at night" }] },
+      mansion: { fact: "Its gates are a favorite photo stop; the house now welcomes visitors as a Presidential Museum.", history: "Built as the summer residence of American governors-general, it later became a summer residence of Philippine presidents. Its Presidential Museum opened in 2024.", source: "https://baguiomansionhouse.gov.ph/", gallery: [{ file: "The Mansion - Baguio City.jpg", caption: "The Mansion, Baguio City" }] },
+      market: { fact: "Browse highland vegetables, local crafts, and pasalubong from across Benguet.", history: "The market reflects Baguio's role as a meeting point between the city and Cordillera farming communities.", source: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baguio%20City%20Public%20Market%2C%20Feb%202025.jpg?width=960", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", gallery: [{ file: "Baguio City Market - Vegetable Proper.jpg", caption: "Vegetable section of Baguio City Market" }, { file: "Baguio City Market, Dec 2023.jpg", caption: "Baguio City Market" }] },
+      "session-road": { fact: "A central stroll for cafes, shops, old facades, and everyday city life.", history: "Session Road grew into one of Baguio's defining downtown streets as the city developed around its civic center.", source: "https://visita.baguio.gov.ph/", gallery: [{ file: "Session Road at Night.jpg", caption: "Session Road at night" }, { file: "Baguio Session Road south (Baguio City; 12-03-2022).jpg", caption: "Session Road, Baguio City" }], photoSource: "https://commons.wikimedia.org/wiki/File:Session_Road,_Baguio.JPG", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Session%20Road%2C%20Baguio.JPG?width=960" }
     };
     places.forEach(function (place) {
       Object.assign(place, placeDetails[place.id] || {});
@@ -705,7 +734,8 @@
     Object.assign(places.find(function (place) { return place.id === "baguio-museum"; }), {
       fact: "A helpful first stop for learning about the peoples and history of the Cordillera.",
       history: "Founded in 1977 as the Baguio Mountain Provinces Museum, it preserves stories and cultural materials from the region.",
-      source: "https://www.visitmuseums.ph/listings/baguio-museum-inc"
+      source: "https://www.visitmuseums.ph/listings/baguio-museum-inc",
+      gallery: [{ file: "Baguio Museum interior 01.jpg", caption: "Inside Baguio Museum" }]
     });
 
     const visitInfo = {
@@ -777,6 +807,7 @@
     const detailsHandle = document.getElementById("details-handle");
     const detailsThumb = document.getElementById("details-thumb");
     const detailsPhoto = document.getElementById("details-photo");
+    const detailsGallery = document.getElementById("details-gallery");
     const detailsDistance = document.getElementById("details-distance");
     const detailsLocate = document.getElementById("details-locate");
     let currentUserLocation = null;
@@ -949,6 +980,32 @@
       const credit = document.getElementById("details-credit");
       credit.href = place.photoSource || place.source || "https://commons.wikimedia.org/";
       credit.hidden = !place.photoSource;
+
+      detailsGallery.replaceChildren();
+      (place.gallery || []).forEach(function (photo) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.title = "View " + photo.caption;
+        button.setAttribute("aria-label", "View photo: " + photo.caption);
+        const image = document.createElement("img");
+        image.src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(photo.file) + "?width=720";
+        image.alt = photo.caption;
+        image.loading = "lazy";
+        image.addEventListener("error", function () { button.remove(); });
+        button.appendChild(image);
+        button.addEventListener("click", function () {
+          const imageUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(photo.file) + "?width=960";
+          detailsPhoto.src = imageUrl;
+          detailsPhoto.alt = photo.caption;
+          detailsPhoto.hidden = false;
+          detailsThumb.src = imageUrl;
+          detailsThumb.alt = photo.caption;
+          credit.href = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(photo.file).replace(/%20/g, "_");
+          credit.hidden = false;
+        });
+        detailsGallery.appendChild(button);
+      });
+      detailsGallery.hidden = detailsGallery.children.length === 0;
     }
 
     function closePlaceDetails() {
