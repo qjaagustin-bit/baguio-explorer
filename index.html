@@ -572,13 +572,58 @@
     .details-gallery button:hover img { transform: scale(1.06); }
     .details-gallery button:focus-visible { outline: 3px solid #1677e8; outline-offset: 2px; }
     html[data-theme="dark"] .details-gallery button { border-color: var(--line); }
+    .place-details[hidden] { display: none !important; }
+    .place-details:not([hidden]) {
+      position: absolute; z-index: 850; bottom: 18px; left: 50%; display: flex;
+      width: min(620px, calc(100% - 40px)); height: 164px; max-height: calc(100% - 36px);
+      flex-direction: column; overflow: hidden; transform: translateX(-50%);
+      border: 1px solid rgba(191, 207, 192, .8); border-radius: 24px 24px 18px 18px;
+      background: rgba(255, 254, 250, .94); backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 12px 36px rgba(15, 38, 24, .22);
+      color: var(--ink); transition: height .24s cubic-bezier(.2,.8,.2,1);
+      animation: details-sheet-in .24s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .place-details.is-expanded { height: min(78%, 680px); }
+    .details-grab-area { height: 28px; flex: 0 0 28px; }
+    .details-handle { display: grid; width: 100%; height: 28px; place-items: center; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; }
+    .details-handle:active { cursor: grabbing; }
+    .details-grabber { width: 36px; height: 4px; border-radius: 9px; background: #b7c4b8; }
+    .details-summary { display: flex; min-height: 78px; flex: 0 0 auto; align-items: center; gap: 12px; padding: 0 16px 10px; }
+    .details-thumb { width: 82px; height: 62px; flex: 0 0 82px; border-radius: 13px; object-fit: cover; background: var(--field); }
+    .details-summary-copy { min-width: 0; flex: 1; }
+    .details-summary-copy h2 { margin: 0 0 3px; overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .details-summary-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .details-summary-copy .details-distance { margin-top: 3px; color: var(--green); font-weight: 600; }
+    .details-close { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--field); color: var(--ink); font-size: 19px; cursor: pointer; }
+    .details-content { display: none; min-height: 0; flex: 1; overflow-y: auto; padding: 2px 18px 20px; overscroll-behavior: contain; }
+    .place-details.is-expanded .details-content { display: block; }
+    .details-photo { display: block; width: 100%; max-height: 260px; margin: 0 0 12px; border-radius: 18px; object-fit: cover; }
+    .details-content h3 { margin: 15px 0 4px; color: var(--green-dark); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    .details-content p { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .details-content .details-description { color: var(--ink); font-size: 13px; }
+    .details-locate, .details-directions { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; margin: 8px 7px 4px 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .details-directions { border-color: var(--green); background: var(--green); color: #fff; }
+    .details-source, .details-credit { display: block; margin-top: 9px; color: var(--green); font-size: 11px; font-weight: 600; }
+    html[data-theme="dark"] .place-details { border-color: var(--line); background: rgba(27,42,33,.95); }
+    html[data-theme="dark"] .details-grabber { background: #718675; }
+    html[data-theme="dark"] .details-locate { background: #243a2a; color: #e5efe5; }
+    @keyframes details-sheet-in { from { opacity: 0; } to { opacity: 1; } }
     @media (max-width: 760px) {
       h1 { font-size: 24px; letter-spacing: -.7px; }
       .sidebar { border-radius: 22px; background: rgba(255,254,250,.92); }
       .places-toggle, .locate-button { box-shadow: 0 8px 24px rgba(26, 53, 37, .20); }
-      .place-details:not([hidden]) { border-radius: 24px 24px 18px 18px; }
+      .place-details:not([hidden]) { right: 8px; bottom: max(12px, env(safe-area-inset-bottom)); left: 8px; width: auto; transform: none; }
+      .place-details.is-expanded { height: min(78%, 610px); }
+      .details-summary { gap: 10px; padding: 0 12px 10px; }
+      .details-summary-copy h2 { font-size: 14px; }
+      .details-summary-copy p { font-size: 10px; }
+      .details-photo { max-height: 190px; }
       .details-gallery button { flex-basis: 96px; height: 66px; }
       html[data-theme="dark"] .sidebar { background: rgba(27,42,33,.94); }
+    }
+    @media (max-width: 420px) {
+      .place-details:not(.is-expanded):not([hidden]) { height: 154px; }
+      .details-close { width: 30px; height: 30px; flex-basis: 30px; }
     }
   </style>
 </head>
@@ -718,15 +763,15 @@
     ];
 
     const placeDetails = {
-      burnham: { fact: "A green pause downtown, with a lake, gardens, and easy walking paths.", history: "Burnham Park was part of Daniel Burnham's original plan for Baguio as a mountain city.", source: "https://visita.baguio.gov.ph/park-tickets/7?directions=1", gallery: [{ file: "Burnham Park lake overlooking close-up (Baguio City; 12-04-2022).jpg", caption: "Burnham Park lake" }] },
-      "mines-view": { fact: "Look out over the mountain landscape and Benguet's historic mining region.", history: "The viewpoint looks toward old gold and copper mining areas in the Cordillera foothills.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio mountains at Mines View Park.JPG", caption: "Mountain view from Mines View Park" }, { file: "A beautiful view on mines view park baguio.jpg", caption: "Mines View Park lookout" }] },
-      botanical: { fact: "Pine shade, themed gardens, native plants, and Cordilleran cultural displays.", history: "The garden connects Baguio's green spaces with the living heritage and artistry of the Cordillera.", source: "https://visita.baguio.gov.ph/park-tickets/29?directions=1", gallery: [{ file: "BAGUIO BOTANICAL GARDEN.jpg", caption: "Baguio Botanical Garden" }, { file: "2025-01-03 - The Baguio Botanical Garden at night.jpg", caption: "Botanical Garden at night" }] },
-      wright: { fact: "The long pool is known as the Pool of Pines; horseback rides are a local favorite.", history: "This historic public park sits beside The Mansion in Baguio's landmark district.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "The Breathtaking Garden in Wright's Park in Baguio.jpg", caption: "Wright Park gardens" }] },
-      "camp-john-hay": { fact: "Pine-scented paths wind through a cool forest setting and heritage core.", history: "The Camp John Hay Historical Core preserves heritage buildings and stories from an earlier chapter of Baguio's history.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Camp John Hay Forest Overlooking Baguio.jpg", caption: "Camp John Hay pine forest" }, { file: "Camp John Hay Garden (12438180775).jpg", caption: "Camp John Hay garden" }] },
-      cathedral: { fact: "Known for twin rose-colored spires and an elevated view over downtown Baguio.", history: "The cathedral remains one of the city's most recognizable places of worship and landmarks.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio Cathedral.jpg", caption: "Baguio Cathedral at night" }] },
-      mansion: { fact: "Its gates are a favorite photo stop; the house now welcomes visitors as a Presidential Museum.", history: "Built as the summer residence of American governors-general, it later became a summer residence of Philippine presidents. Its Presidential Museum opened in 2024.", source: "https://baguiomansionhouse.gov.ph/", gallery: [{ file: "The Mansion - Baguio City.jpg", caption: "The Mansion, Baguio City" }] },
-      market: { fact: "Browse highland vegetables, local crafts, and pasalubong from across Benguet.", history: "The market reflects Baguio's role as a meeting point between the city and Cordillera farming communities.", source: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baguio%20City%20Public%20Market%2C%20Feb%202025.jpg?width=960", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", gallery: [{ file: "Baguio City Market - Vegetable Proper.jpg", caption: "Vegetable section of Baguio City Market" }, { file: "Baguio City Market, Dec 2023.jpg", caption: "Baguio City Market" }] },
-      "session-road": { fact: "A central stroll for cafes, shops, old facades, and everyday city life.", history: "Session Road grew into one of Baguio's defining downtown streets as the city developed around its civic center.", source: "https://visita.baguio.gov.ph/", gallery: [{ file: "Session Road at Night.jpg", caption: "Session Road at night" }, { file: "Baguio Session Road south (Baguio City; 12-03-2022).jpg", caption: "Session Road, Baguio City" }], photoSource: "https://commons.wikimedia.org/wiki/File:Session_Road,_Baguio.JPG", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Session%20Road%2C%20Baguio.JPG?width=960" }
+      burnham: { fact: "A green pause downtown, with a lake, gardens, and easy walking paths.", history: "Burnham Park was part of Daniel Burnham's original plan for Baguio as a mountain city.", source: "https://visita.baguio.gov.ph/park-tickets/7?directions=1", gallery: [{ file: "Burnham Park lake overlooking close-up (Baguio City; 12-04-2022).jpg", caption: "Burnham Park lake" }, { file: "Baguio Burnham Park (Baguio, Benguet)(2018-11-25).jpg", caption: "Burnham Park at sunrise" }] },
+      "mines-view": { fact: "Look out over the mountain landscape and Benguet's historic mining region.", history: "The viewpoint looks toward old gold and copper mining areas in the Cordillera foothills.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio mountains at Mines View Park.JPG", caption: "Mountain view from Mines View Park" }, { file: "A beautiful view on mines view park baguio.jpg", caption: "Mines View Park lookout" }, { file: "Mines View Park (30377345360).jpg", caption: "Mines View Park" }] },
+      botanical: { fact: "Pine shade, themed gardens, native plants, and Cordilleran cultural displays.", history: "The garden connects Baguio's green spaces with the living heritage and artistry of the Cordillera.", source: "https://visita.baguio.gov.ph/park-tickets/29?directions=1", gallery: [{ file: "BAGUIO BOTANICAL GARDEN.jpg", caption: "Baguio Botanical Garden" }, { file: "2025-01-03 - The Baguio Botanical Garden at night.jpg", caption: "Botanical Garden at night" }, { file: "Baguio Botanical Garden.jpg", caption: "Garden paths and plants" }] },
+      wright: { fact: "The long pool is known as the Pool of Pines; horseback rides are a local favorite.", history: "This historic public park sits beside The Mansion in Baguio's landmark district.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "The Breathtaking Garden in Wright's Park in Baguio.jpg", caption: "Wright Park gardens" }, { file: "Wright Park in front of the Mansion, Baguio City.jpg", caption: "Wright Park and The Mansion" }] },
+      "camp-john-hay": { fact: "Pine-scented paths wind through a cool forest setting and heritage core.", history: "The Camp John Hay Historical Core preserves heritage buildings and stories from an earlier chapter of Baguio's history.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Camp John Hay Forest Overlooking Baguio.jpg", caption: "Camp John Hay pine forest" }, { file: "Camp John Hay Garden (12438180775).jpg", caption: "Camp John Hay garden" }, { file: "Camp John Hay History Trail Marker, Baguio, July 2025.jpg", caption: "Camp John Hay History Trail" }] },
+      cathedral: { fact: "Known for twin rose-colored spires and an elevated view over downtown Baguio.", history: "The cathedral remains one of the city's most recognizable places of worship and landmarks.", source: "https://visita.baguio.gov.ph/park-tickets", gallery: [{ file: "Baguio Cathedral.jpg", caption: "Baguio Cathedral" }, { file: "Baguio Cathedral in night.jpg", caption: "Baguio Cathedral at night" }] },
+      mansion: { fact: "Its gates are a favorite photo stop; the house now welcomes visitors as a Presidential Museum.", history: "Built as the summer residence of American governors-general, it later became a summer residence of Philippine presidents. Its Presidential Museum opened in 2024.", source: "https://baguiomansionhouse.gov.ph/", gallery: [{ file: "The Mansion - Baguio City.jpg", caption: "The Mansion, Baguio City" }, { file: "The Mansion, Baguio City, Feb 2025.jpg", caption: "The Mansion grounds" }] },
+      market: { fact: "Browse highland vegetables, local crafts, and pasalubong from across Benguet.", history: "The market reflects Baguio's role as a meeting point between the city and Cordillera farming communities.", source: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baguio%20City%20Public%20Market%2C%20Feb%202025.jpg?width=960", photoSource: "https://commons.wikimedia.org/wiki/File:Baguio_City_Public_Market,_Feb_2025.jpg", gallery: [{ file: "Baguio City Market - Vegetable Proper.jpg", caption: "Vegetable section of Baguio City Market" }, { file: "Baguio City Market, Dec 2023.jpg", caption: "Baguio City Market" }, { file: "Baguio City Night Market.jpg", caption: "Baguio City Night Market" }] },
+      "session-road": { fact: "A central stroll for cafes, shops, old facades, and everyday city life.", history: "Session Road grew into one of Baguio's defining downtown streets as the city developed around its civic center.", source: "https://visita.baguio.gov.ph/", gallery: [{ file: "Session Road at Night.jpg", caption: "Session Road at night" }, { file: "Baguio Session Road south (Baguio City; 12-03-2022).jpg", caption: "Session Road, Baguio City" }, { file: "Baguio downtown - Session Road with shops (Baguio, Benguet)(2018-02-25) 01.jpg", caption: "Session Road shops" }], photoSource: "https://commons.wikimedia.org/wiki/File:Session_Road,_Baguio.JPG", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Session%20Road%2C%20Baguio.JPG?width=960" }
     };
     places.forEach(function (place) {
       Object.assign(place, placeDetails[place.id] || {});
@@ -735,7 +780,7 @@
       fact: "A helpful first stop for learning about the peoples and history of the Cordillera.",
       history: "Founded in 1977 as the Baguio Mountain Provinces Museum, it preserves stories and cultural materials from the region.",
       source: "https://www.visitmuseums.ph/listings/baguio-museum-inc",
-      gallery: [{ file: "Baguio Museum interior 01.jpg", caption: "Inside Baguio Museum" }]
+      gallery: [{ file: "Baguio Museum interior 01.jpg", caption: "Inside Baguio Museum" }, { file: "Baguio Museum (Gov. Pack Road, Baguio, Benguet)(2018-02-25).jpg", caption: "Baguio Museum exterior" }]
     });
 
     const visitInfo = {
@@ -1341,12 +1386,14 @@
           const locationIcon = L.divIcon({ className: "location-marker-icon", html: '<span class="user-location-dot"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
           if (!locationMarker) {
             locationMarker = L.marker(currentUserLocation, { icon: locationIcon, title: "You are here", zIndexOffset: 1100 }).addTo(map);
-            locationMarker.bindPopup("You are here");
           } else {
             locationMarker.setLatLng(currentUserLocation);
           }
 
+          map.closePopup();
+          map.invalidateSize({ pan: false });
           if (selectedPlace) {
+            setPlaceDetailsExpanded(false);
             detailsDistance.textContent = distanceFromUser(selectedPlace);
             document.getElementById("details-travel").textContent = distanceFromUser(selectedPlace) + " - Choose a travel mode and trace the route below.";
             document.getElementById("details-walk-directions").href = directionsUrl(selectedPlace, "walking");
