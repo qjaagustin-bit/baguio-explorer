@@ -28,9 +28,11 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Prepare site
+        env:
+          GOOGLE_MAPS_DEMO_KEY: ${{ secrets.GOOGLE_MAPS_DEMO_KEY }}
         run: |
           mkdir -p _site
-          cp index.html _site/index.html
+          sed "s|__GOOGLE_MAPS_DEMO_KEY__|${GOOGLE_MAPS_DEMO_KEY}|g" index.html > _site/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
