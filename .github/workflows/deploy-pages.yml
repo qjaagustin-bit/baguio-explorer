@@ -28,31 +28,9 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Prepare site
-        env:
-          GOOGLE_MAPS_DEMO_KEY: ${{ secrets.GOOGLE_MAPS_DEMO_KEY }}
         run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-
-          placeholder = "__GOOGLE_MAPS_DEMO_KEY__"
-          key = os.environ.get("GOOGLE_MAPS_DEMO_KEY", "").strip()
-          if not key:
-              raise SystemExit("GOOGLE_MAPS_DEMO_KEY is empty. Add it as a repository Actions secret.")
-
-          source = Path("index.html").read_text(encoding="utf-8")
-          if placeholder not in source:
-              raise SystemExit("The map key placeholder was not found in index.html.")
-
-          built = source.replace(placeholder, key)
-          if placeholder in built:
-              raise SystemExit("The map key placeholder remains in the built page.")
-
-          output = Path("_site/index.html")
-          output.parent.mkdir(parents=True, exist_ok=True)
-          output.write_text(built, encoding="utf-8")
-          print("Built the Pages site with the configured Maps key.")
-          PY
+          mkdir -p _site
+          cp index.html _site/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

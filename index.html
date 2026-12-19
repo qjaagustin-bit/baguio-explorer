@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <meta name="google-maps-demo-key" content="__GOOGLE_MAPS_DEMO_KEY__">
-  <link rel="preconnect" href="https://maps.googleapis.com">
-  <link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://server.arcgisonline.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       color-scheme: light;
@@ -160,21 +160,27 @@
 
     .map-panel { position: relative; min-width: 0; min-height: 0; }
     #map { display: block; width: 100%; height: 100%; background: #e8eee8; }
-    .map-loading { position: absolute; z-index: 600; top: 50%; left: 50%; width: min(340px, calc(100% - 32px)); padding: 14px 16px; transform: translate(-50%, -50%); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; text-align: center; }
-    .map-loading[hidden] { display: none; }
-    .google-search-button { min-height: 38px; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; }
-    .map-feature-button { position: absolute; z-index: 500; top: 65px; left: 15px; min-height: 38px; padding: 0 13px; border: 1px solid rgba(32, 53, 46, .1); border-radius: 10px; background: #fff; color: #20352e; box-shadow: 0 4px 16px rgba(27, 55, 43, .18); font-size: 12px; font-weight: 700; }
-    .map-feature-button[aria-pressed="true"] { background: #20352e; color: #fff; }
-    .user-location-dot { display: block; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #3979e3; box-shadow: 0 2px 8px rgba(0, 0, 0, .42); }
-    .google-search-button:disabled { cursor: wait; opacity: .65; }
-    .gm-style .popup-title, .gm-style .popup-description { color: #20352d; }
-    .gm-style .popup-category, .gm-style .popup-credit { color: #68786d; }
-    .gm-style .popup-section-title { color: #214c37; }
-    .gm-style .popup-history { color: #536257; }
-    .gm-style .popup-source { color: #497553; }
-    .gm-style .popup-directions { background: #e8f1e6; color: #214c37; }
-    .gm-style .popup-photo { display: block; width: 220px; max-width: 100%; height: 120px; margin-bottom: 8px; border-radius: 8px; object-fit: cover; }
-    .map-loading a { color: var(--green); font-weight: 700; }
+    .leaflet-container { width: 100%; height: 100%; background: #e8eee8; font: inherit; }
+    .leaflet-popup-content-wrapper { border-radius: 12px; }
+    .leaflet-popup-content { max-height: 65vh; overflow-y: auto; }
+    .leaflet-control-layers, .leaflet-bar a, .leaflet-bar a:hover { border-color: var(--line) !important; background: var(--paper); color: var(--ink); }
+    .leaflet-control-layers { border-radius: 10px; box-shadow: 0 4px 16px rgba(27, 55, 43, .16); }
+    .leaflet-control-attribution { font-size: 9px; }
+    .leaflet-div-icon.place-marker-icon, .leaflet-div-icon.route-marker-icon, .leaflet-div-icon.location-marker-icon { border: 0; background: transparent; }
+    .user-location-dot { display: block; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #4285f4; box-shadow: 0 1px 6px #243a2a88; }
+    .route-pin { display: block; width: 16px; height: 16px; border: 3px solid white; border-radius: 50%; background: #4285f4; box-shadow: 0 1px 5px #243a2a88; }
+    .route-pin.route-end { width: 19px; height: 19px; background: #39734d; }
+    .route-summary { margin: 8px 0; padding: 9px 11px; border-radius: 8px; background: var(--field); color: var(--ink); font-size: 12px; font-weight: 700; }
+    .route-controls { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+    .route-controls select, .route-controls button { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--field); color: var(--ink); font: inherit; font-size: 11px; }
+    .route-controls button { border-color: var(--green); background: var(--green); color: white; font-weight: 700; }
+    .route-controls button:disabled { opacity: .6; }
+    .route-tracing-line { stroke-dasharray: 18 10; animation: route-progress 1s linear infinite; }
+    @keyframes route-progress { to { stroke-dashoffset: -24; } }
+    .route-steps { margin: 8px 0; padding-left: 24px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    html[data-theme="dark"] .leaflet-popup-content-wrapper, html[data-theme="dark"] .leaflet-popup-tip { background: var(--paper); color: var(--ink); }
+    html[data-theme="dark"] .leaflet-control-layers, html[data-theme="dark"] .leaflet-bar a, html[data-theme="dark"] .leaflet-bar a:hover { border-color: #344a3a !important; background: #1b2a21; color: #e5efe5; }
+    html[data-theme="dark"] .route-summary { background: #243a2a; }
     .places-toggle, .places-close { display: none; }
     .map-label {
       position: absolute;
@@ -318,7 +324,7 @@
     .city-story p { margin: 0; color: #536457; font-size: 11px; line-height: 1.55; }
     .city-story strong { color: var(--green-dark); }
     .city-story a, .popup-source { color: var(--green); font-weight: 700; }
-    .popup-directions { display: inline-flex; margin: 6px 8px 2px 0; padding: 7px 10px; border-radius: 4px; background: #e8f1e6; color: var(--green-dark); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .popup-directions { display: inline-flex; margin: 6px 8px 2px 0; padding: 7px 10px; border: 0; border-radius: 4px; background: #e8f1e6; color: var(--green-dark); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; text-decoration: none; }
     .popup-directions:hover { background: #dcebd9; }
     .marker-pin-art { display: block; width: 30px; height: 40px; transform-origin: 50% 100%; transition: transform .2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 2px 4px rgba(16, 53, 32, .32)); }
     .marker-pin-art:hover, .marker-pin-art.is-active { transform: translateY(-2px) scale(1.08); }
@@ -493,11 +499,9 @@
       .map-label { top: 12px; left: 12px; }
       .map-layout.places-open .locate-button,
       .map-layout.places-open .map-label,
-      .map-layout.places-open .map-feature-button { display: none; }
       .map-layout.details-open .places-toggle,
       .map-layout.details-open .locate-button,
       .map-layout.details-open .map-label,
-      .map-layout.details-open .map-feature-button { display: none; }
       .places-toggle { bottom: 12px; left: 12px; }
       .locate-button { right: 12px; bottom: 32px; }
       .map-message { right: 12px; bottom: 82px; }
@@ -598,7 +602,7 @@
                 <option value="museum">Museums</option>
                 <option value="culture">Culture & landmarks</option>
               </select>
-              <button class="google-search-button" id="google-search-button" type="button">Search this area on Google Maps</button>
+              <button class="google-search-button" id="external-search" type="button">More results on Google Maps ↗</button>
               <div class="quick-filters" aria-label="Quick filters">
                 <label class="quick-filter"><input type="checkbox" id="open-now-filter"> Open now</label>
                 <label class="quick-filter"><input type="checkbox" id="saved-only-filter"> Saved</label>
@@ -612,10 +616,8 @@
         <div class="map-panel">
           <button class="places-toggle" id="places-toggle" type="button" aria-controls="places-sidebar" aria-expanded="false"><span aria-hidden="true">☷</span> Places</button>
           <div class="map-label"><span aria-hidden="true">📍</span> Baguio City · Benguet</div>
-          <gmp-map id="map" center="16.412,120.602" zoom="14" map-id="DEMO_MAP_ID" role="application" aria-label="Map showing places in Baguio City"></gmp-map>
-          <div class="map-loading" id="map-loading" role="status">Loading Google Maps…</div>
+          <div id="map" role="application" aria-label="Map showing places in Baguio City"></div>
           <div class="map-message" id="map-message" role="status" hidden></div>
-          <button class="map-feature-button" id="traffic-toggle" type="button" aria-pressed="false">Traffic</button>
           <section class="place-details" id="place-details" aria-label="Selected place details" hidden>
             <div class="details-grab-area">
               <button class="details-handle" id="details-handle" type="button" aria-expanded="false" aria-label="Expand place details">
@@ -644,9 +646,20 @@
               <p><strong>Accessibility:</strong> <span id="details-access"></span></p>
               <p class="details-updated" id="details-updated"></p>
               <a class="details-source" id="details-visit-source" target="_blank" rel="noopener noreferrer">Check official visit details</a>
-              <h3>Travel from you</h3>
+              <h3>Trace a route from you</h3>
               <p id="details-travel"></p>
               <button class="details-locate" id="details-locate" type="button">Use my location for distance</button>
+              <div class="route-controls">
+                <select id="route-mode" aria-label="Route travel mode">
+                  <option value="foot">Walking</option>
+                  <option value="car">Driving</option>
+                  <option value="bike">Cycling</option>
+                </select>
+                <button id="trace-route" type="button">Trace route on map</button>
+                <button id="clear-route" type="button">Clear route</button>
+              </div>
+              <p class="route-summary" id="route-summary" hidden></p>
+              <ol class="route-steps" id="route-steps" hidden></ol>
               <a class="details-directions" id="details-walk-directions" target="_blank" rel="noopener noreferrer">Walking route</a>
               <a class="details-directions details-drive" id="details-drive-directions" target="_blank" rel="noopener noreferrer">Driving route & time</a>
               <a class="details-source" id="details-source" target="_blank" rel="noopener noreferrer">Read more about this place</a>
@@ -657,9 +670,10 @@
         </div>
       </section>
     </main>
-    <footer>Map data © Google · Local place notes: Baguio VISITA and UNESCO · Photo credits linked to Wikimedia Commons.</footer>
+    <footer>Map tiles © OpenStreetMap contributors · Terrain and satellite imagery © Esri · Routes by FOSSGIS/OSRM · Photos via Wikimedia Commons.</footer>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     const places = [
       { id: "baguio-museum", name: "Baguio Museum", category: "Culture & landmarks", emoji: "\uD83C\uDFDB\uFE0F", lat: 16.40702, lng: 120.59843, description: "A city museum sharing Baguio and Cordillera heritage through artifacts and exhibits." },
@@ -716,23 +730,37 @@
       }, visitInfo[place.id]);
     });
 
-    let map = null;
-    let infoWindow = null;
-    let AdvancedMarkerElement = null;
-    let PlaceClass = null;
-    let TrafficLayer = null;
-    let trafficLayer = null;
+    const map = L.map("map", { zoomControl: false, scrollWheelZoom: true }).setView([16.412, 120.602], 14);
+    const openStreetMap = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+    });
+    const terrainMap = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri"
+    });
+    const satelliteMap = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri"
+    });
+    openStreetMap.addTo(map);
+    L.control.layers({ "Street map": openStreetMap, Terrain: terrainMap, Satellite: satelliteMap }, null, { position: "topright", collapsed: true }).addTo(map);
+    L.control.zoom({ position: "topright" }).addTo(map);
+    L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
+    const markerLayer = L.layerGroup().addTo(map);
+    const routeLayer = L.featureGroup().addTo(map);
     let locationMarker = null;
+    let routeRequestController = null;
+    let lastRouteRequestAt = 0;
     const markerById = new Map();
-    const markerContentById = new Map();
-    const popupById = new Map();
-    const googleSearchMarkers = [];
-    const mapLoading = document.getElementById("map-loading");
     const placeList = document.getElementById("place-list");
     const searchInput = document.getElementById("search-input");
     const categorySelect = document.getElementById("category-select");
-    const googleSearchButton = document.getElementById("google-search-button");
-    const trafficToggle = document.getElementById("traffic-toggle");
+    const externalSearchButton = document.getElementById("external-search");
+    const routeModeSelect = document.getElementById("route-mode");
+    const traceRouteButton = document.getElementById("trace-route");
+    const clearRouteButton = document.getElementById("clear-route");
+    const routeSummary = document.getElementById("route-summary");
     const openNowFilter = document.getElementById("open-now-filter");
     const savedOnlyFilter = document.getElementById("saved-only-filter");
     const openNowNote = document.getElementById("open-now-note");
@@ -764,89 +792,14 @@
       // Saved places still work for this visit when browser storage is unavailable.
     }
 
-    function closeMapInfo() {
-      if (infoWindow) infoWindow.close();
+    function closeMapInfo() { map.closePopup(); }
+
+    function initializeLeafletMap() {
+      places.forEach(createMarker);
+      renderPlaces();
+      const bounds = L.latLngBounds(places.map(function (place) { return [place.lat, place.lng]; }));
+      map.fitBounds(bounds, { padding: [34, 34] });
     }
-
-    function setMapLoadError(message) {
-      mapLoading.textContent = message;
-      mapLoading.hidden = false;
-    }
-
-    function loadGoogleMapsApi(key) {
-      return new Promise(function (resolve, reject) {
-        const callbackName = "baguioGoogleMapsReady";
-        window[callbackName] = function () {
-          delete window[callbackName];
-          resolve();
-        };
-        const script = document.createElement("script");
-        script.async = true;
-        script.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(key) + "&v=weekly&loading=async&libraries=marker,places&callback=" + callbackName;
-        script.onerror = function () {
-          delete window[callbackName];
-          reject(new Error("Google Maps JavaScript API could not load."));
-        };
-        document.head.appendChild(script);
-      });
-    }
-
-    async function initializeGoogleMap() {
-      const key = document.querySelector('meta[name="google-maps-demo-key"]').content.trim();
-      if (!key || key === "__GOOGLE_MAPS_DEMO_KEY__") {
-        mapLoading.innerHTML = 'Add your Maps Demo Key as the <code>GOOGLE_MAPS_DEMO_KEY</code> GitHub Actions secret, then deploy again. <a href="https://developers.google.com/maps/documentation/javascript/demo-key" target="_blank" rel="noopener noreferrer">Demo key setup</a>.';
-        mapLoading.hidden = false;
-        return;
-      }
-
-      try {
-        await loadGoogleMapsApi(key);
-        const libraries = await Promise.all([
-          google.maps.importLibrary("maps"),
-          google.maps.importLibrary("marker"),
-          google.maps.importLibrary("places"),
-          google.maps.importLibrary("core")
-        ]);
-        await customElements.whenDefined("gmp-map");
-        const mapsLibrary = libraries[0];
-        AdvancedMarkerElement = libraries[1].AdvancedMarkerElement;
-        PlaceClass = libraries[2].Place;
-        TrafficLayer = mapsLibrary.TrafficLayer;
-        const colorScheme = libraries[3].ColorScheme;
-        const mapElement = document.getElementById("map");
-        map = mapElement.innerMap;
-        map.setOptions({
-          colorScheme: colorScheme.LIGHT,
-          mapTypeId: "roadmap",
-          mapTypeControl: true,
-          mapTypeControlOptions: {
-            mapTypeIds: ["roadmap", "satellite", "terrain"],
-            position: google.maps.ControlPosition.TOP_RIGHT,
-            style: google.maps.MapTypeControlStyle.DROPDOWN_MENU
-          },
-          fullscreenControl: true,
-          streetViewControl: true,
-          scaleControl: true,
-          zoomControl: true,
-          zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_CENTER },
-          clickableIcons: true,
-          gestureHandling: "greedy"
-        });
-        infoWindow = new google.maps.InfoWindow();
-        places.forEach(createMarker);
-        renderPlaces();
-        const bounds = new google.maps.LatLngBounds();
-        places.forEach(function (place) { bounds.extend({ lat: place.lat, lng: place.lng }); });
-        map.fitBounds(bounds, 36);
-        mapLoading.hidden = true;
-      } catch (error) {
-        setMapLoadError("Google Maps could not load. Check the demo key and refresh the page.");
-      }
-    }
-
-    window.gm_authFailure = function () {
-      setMapLoadError("Google Maps rejected the demo key. Check the GOOGLE_MAPS_DEMO_KEY secret and deploy again.");
-    };
 
     function setTheme(theme) {
       const isDark = theme === "dark";
@@ -954,6 +907,7 @@
 
     function showPlaceDetails(place) {
       selectedPlace = place;
+      clearRoute();
       setPlacesOpen(false);
       closeMapInfo();
       mapLayout.classList.add("details-open");
@@ -973,8 +927,11 @@
       document.getElementById("details-updated").textContent = "Source: " + place.visit.sourceName + " · Checked " + place.visit.checked + " · Hours and fees can change.";
       document.getElementById("details-visit-source").href = place.visit.source;
       document.getElementById("details-travel").textContent = currentUserLocation
-        ? distanceFromUser(place) + " · Rough walk: about " + estimatedWalkMinutes(place) + " min. This estimate follows straight-line distance; hills and route conditions can change it. Driving time is shown in Google Maps."
-        : "Use your location for a rough walking estimate. Driving time and route options are shown in Google Maps.";
+        ? distanceFromUser(place) + " - Choose a travel mode and trace the route below."
+        : "Allow location access to see your distance and trace a route to this place.";
+      routeSummary.hidden = true;
+      document.getElementById("route-steps").hidden = true;
+      document.getElementById("route-steps").replaceChildren();
 
       [detailsThumb, detailsPhoto].forEach(function (image) {
         image.hidden = !place.image;
@@ -1004,22 +961,17 @@
 
     function selectPlace(place) {
       activePlaceId = place.id;
-      if (map) {
-        map.panTo({ lat: place.lat, lng: place.lng });
-        if (map.getZoom() < 15) map.setZoom(15);
-      }
+      map.flyTo([place.lat, place.lng], Math.max(map.getZoom(), 15), { duration: .55 });
       const isMobile = window.matchMedia("(max-width: 760px)").matches;
       if (isMobile) {
         setPlacesOpen(false);
         closeMapInfo();
+        showPlaceDetails(place);
+      } else {
+        const marker = markerById.get(place.id);
+        if (marker) marker.openPopup();
       }
       renderPlaces();
-      const marker = markerById.get(place.id);
-      if (isMobile) showPlaceDetails(place);
-      else if (marker && infoWindow) {
-        infoWindow.setContent(popupById.get(place.id));
-        infoWindow.open({ map: map, anchor: marker });
-      }
     }
 
     function createMarker(place) {
@@ -1088,25 +1040,12 @@
       visitSource.textContent = "Official hours, fees & access notes";
       popup.appendChild(visitSource);
 
-      const popupTravel = document.createElement("p");
-      popupTravel.className = "popup-history popup-travel";
-      popup.appendChild(popupTravel);
-
-      const directions = document.createElement("a");
-      directions.className = "popup-directions popup-walk-directions";
-      directions.href = directionsUrl(place, "walking");
-      directions.target = "_blank";
-      directions.rel = "noopener noreferrer";
-      directions.textContent = "Walking route";
-      popup.appendChild(directions);
-
-      const driveDirections = document.createElement("a");
-      driveDirections.className = "popup-directions popup-drive-directions";
-      driveDirections.href = directionsUrl(place, "driving");
-      driveDirections.target = "_blank";
-      driveDirections.rel = "noopener noreferrer";
-      driveDirections.textContent = "Driving route & time";
-      popup.appendChild(driveDirections);
+      const traceButton = document.createElement("button");
+      traceButton.className = "popup-directions";
+      traceButton.type = "button";
+      traceButton.textContent = "Trace route here";
+      traceButton.addEventListener("click", function () { traceRoute(place, routeModeSelect.value); });
+      popup.appendChild(traceButton);
 
       if (place.source) {
         const source = document.createElement("a");
@@ -1128,36 +1067,24 @@
         popup.appendChild(credit);
       }
 
-      const markerContent = document.createElement("span");
-      markerContent.className = "marker-pin-art";
-      markerContent.setAttribute("aria-hidden", "true");
-      markerContent.innerHTML = '<svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg>';
-      const marker = new AdvancedMarkerElement({
-        map: null,
-        position: { lat: place.lat, lng: place.lng },
-        title: place.name,
-        content: markerContent,
-        gmpClickable: true
+      const markerIcon = L.divIcon({
+        className: "place-marker-icon",
+        html: '<span class="marker-pin-art" aria-hidden="true"><svg class="map-pin-svg" viewBox="0 0 30 40" focusable="false"><path d="M15 1C7.8 1 2 6.8 2 14c0 9 13 25 13 25s13-16 13-25C28 6.8 22.2 1 15 1Z" fill="#35734b" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="4.5" fill="#e8f3e6"/></svg></span>',
+        iconSize: [30, 40],
+        iconAnchor: [15, 40],
+        popupAnchor: [0, -36]
       });
-      marker.addEventListener("gmp-click", function () {
+      const marker = L.marker([place.lat, place.lng], { icon: markerIcon, title: place.name, riseOnHover: true, keyboard: true });
+      marker.bindPopup(popup, { maxWidth: 300, maxHeight: 430, autoPanPadding: [24, 24] });
+      marker.on("click", function () {
         activePlaceId = place.id;
         renderPlaces();
         if (window.matchMedia("(max-width: 760px)").matches) {
           setPlacesOpen(false);
           showPlaceDetails(place);
-        } else {
-          popupTravel.textContent = currentUserLocation
-            ? distanceFromUser(place) + " · Rough walk: about " + estimatedWalkMinutes(place) + " min. Hills and routes can change it. Driving time is shown in Google Maps."
-            : "Find your location for a rough walk estimate; Google Maps shows driving time.";
-          directions.href = directionsUrl(place, "walking");
-          driveDirections.href = directionsUrl(place, "driving");
-          infoWindow.setContent(popup);
-          infoWindow.open({ map: map, anchor: marker });
         }
       });
       markerById.set(place.id, marker);
-      markerContentById.set(place.id, markerContent);
-      popupById.set(place.id, popup);
       return marker;
     }
 
@@ -1178,9 +1105,13 @@
       placeList.replaceChildren();
       const visiblePlaceIds = new Set(filteredPlaces.map(function (place) { return place.id; }));
       markerById.forEach(function (marker, id) {
-        marker.map = map && visiblePlaceIds.has(id) ? map : null;
-        marker.zIndex = id === activePlaceId ? 300 : 0;
-        markerContentById.get(id).classList.toggle("is-active", id === activePlaceId);
+        if (visiblePlaceIds.has(id)) {
+          if (!markerLayer.hasLayer(marker)) marker.addTo(markerLayer);
+        } else if (markerLayer.hasLayer(marker)) {
+          markerLayer.removeLayer(marker);
+        }
+        const markerArt = marker.getElement()?.querySelector(".marker-pin-art");
+        if (markerArt) markerArt.classList.toggle("is-active", id === activePlaceId);
       });
 
       if (filteredPlaces.length === 0) {
@@ -1248,116 +1179,99 @@
       });
     }
 
-    function clearGoogleSearchMarkers() {
-      googleSearchMarkers.forEach(function (marker) { marker.map = null; });
-      googleSearchMarkers.length = 0;
+    function openExternalSearch() {
+      const query = (searchInput.value.trim() || "places") + " Baguio City";
+      const url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    async function searchGooglePlaces() {
-      const query = searchInput.value.trim();
-      if (!query) {
-        showMessage("Type a place or business to search around Baguio.");
-        searchInput.focus();
-        return;
-      }
-      if (!map || !PlaceClass || !AdvancedMarkerElement) {
-        showMessage("Google Maps is still loading. Try again in a moment.");
+    function formatRouteDistance(meters) {
+      return meters < 1000 ? Math.round(meters) + " m" : (meters / 1000).toFixed(1) + " km";
+    }
+
+    function formatRouteTime(seconds) {
+      const minutes = Math.max(1, Math.round(seconds / 60));
+      return minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " hr " + (minutes % 60) + " min";
+    }
+
+    function clearRoute() {
+      if (routeRequestController) routeRequestController.abort();
+      routeRequestController = null;
+      routeLayer.clearLayers();
+      routeSummary.hidden = true;
+      document.getElementById("route-steps").hidden = true;
+      document.getElementById("route-steps").replaceChildren();
+    }
+
+    async function traceRoute(place, mode) {
+      if (routeRequestController) return;
+      if (!currentUserLocation) {
+        showMessage("Allow location access to trace a route from where you are.");
+        findMyLocation(function () { traceRoute(place, mode); });
         return;
       }
 
-      googleSearchButton.disabled = true;
-      clearGoogleSearchMarkers();
-      showMessage("Searching Google Maps around Baguio...");
+      clearRoute();
+      const controller = new AbortController();
+      routeRequestController = controller;
+      traceRouteButton.disabled = true;
+      traceRouteButton.textContent = "Tracing route...";
+      showMessage("Finding a route to " + place.name + "...");
+      const modeLabel = { foot: "walking", car: "driving", bike: "cycling" }[mode] || "walking";
+      const profileHost = { foot: "routed-foot", car: "routed-car", bike: "routed-bike" }[mode] || "routed-foot";
+      const start = currentUserLocation[1] + "," + currentUserLocation[0];
+      const end = place.lng + "," + place.lat;
+      const url = "https://routing.openstreetmap.de/" + profileHost + "/route/v1/driving/" + start + ";" + end + "?overview=full&geometries=geojson&steps=true";
+
       try {
-        const response = await PlaceClass.searchByText({
-          textQuery: query + " in Baguio City",
-          fields: ["displayName", "location", "formattedAddress", "googleMapsURI"],
-          locationRestriction: { north: 16.46, south: 16.36, east: 120.66, west: 120.54 },
-          maxResultCount: 8,
-          language: "en-PH",
-          region: "ph"
-        });
-        const results = (response.places || []).filter(function (place) { return Boolean(place.location); });
-        if (!results.length) {
-          showMessage("No matching Google Maps places found in Baguio.");
-          return;
-        }
+        const requestPause = Math.max(0, 1100 - (Date.now() - lastRouteRequestAt));
+        if (requestPause) await new Promise(function (resolve) { window.setTimeout(resolve, requestPause); });
+        if (controller.signal.aborted) return;
+        lastRouteRequestAt = Date.now();
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("Routing service returned an error.");
+        const data = await response.json();
+        if (data.code !== "Ok" || !data.routes || !data.routes.length) throw new Error("No route found.");
+        const route = data.routes[0];
+        const latLngs = route.geometry.coordinates.map(function (coordinate) { return [coordinate[1], coordinate[0]]; });
+        L.polyline(latLngs, { color: "#ffffff", weight: 10, opacity: .9, lineCap: "round", lineJoin: "round" }).addTo(routeLayer);
+        L.polyline(latLngs, { color: "#4285f4", weight: 6, opacity: .96, lineCap: "round", lineJoin: "round", className: "route-tracing-line" }).addTo(routeLayer);
+        L.circleMarker(currentUserLocation, { radius: 8, color: "#fff", weight: 3, fillColor: "#4285f4", fillOpacity: 1 }).addTo(routeLayer);
+        const destinationIcon = L.divIcon({ className: "route-marker-icon", html: '<span class="route-pin route-end"></span>', iconSize: [19, 19], iconAnchor: [9, 9] });
+        L.marker([place.lat, place.lng], { icon: destinationIcon, title: "Destination: " + place.name, zIndexOffset: 1000 }).addTo(routeLayer);
+        const reserve = window.matchMedia("(max-width: 760px)").matches ? [35, 180] : [45, 45];
+        map.fitBounds(L.latLngBounds(latLngs).pad(.08), { paddingTopLeft: reserve, paddingBottomRight: reserve });
 
-        const bounds = new google.maps.LatLngBounds();
-        results.forEach(function (place) {
-          if (!place.location) return;
-          const marker = new AdvancedMarkerElement({
-            map: map,
-            position: place.location,
-            title: place.displayName || "Google Maps place",
-            gmpClickable: true
-          });
-          googleSearchMarkers.push(marker);
-          bounds.extend(place.location);
-          marker.addEventListener("gmp-click", function () {
-            const content = document.createElement("div");
-            const title = document.createElement("p");
-            title.className = "popup-title";
-            title.textContent = place.displayName || "Google Maps place";
-            content.appendChild(title);
-            if (place.formattedAddress) {
-              const address = document.createElement("p");
-              address.className = "popup-description";
-              address.textContent = place.formattedAddress;
-              content.appendChild(address);
-            }
-            const googleMapsLink = document.createElement("a");
-            googleMapsLink.className = "popup-source";
-            googleMapsLink.href = place.googleMapsURI || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((place.displayName || query) + " Baguio City");
-            googleMapsLink.target = "_blank";
-            googleMapsLink.rel = "noopener noreferrer";
-            googleMapsLink.textContent = "View place in Google Maps";
-            content.appendChild(googleMapsLink);
-            const route = document.createElement("a");
-            route.className = "popup-directions";
-            const origin = currentUserLocation ? "&origin=" + currentUserLocation[0] + "," + currentUserLocation[1] : "";
-            route.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent((place.displayName || query) + " Baguio City") + origin + "&travelmode=driving";
-            route.target = "_blank";
-            route.rel = "noopener noreferrer";
-            route.textContent = "Get directions";
-            content.appendChild(route);
-            infoWindow.setContent(content);
-            infoWindow.open({ map: map, anchor: marker });
-          });
+        const label = modeLabel.charAt(0).toUpperCase() + modeLabel.slice(1);
+        routeSummary.textContent = label + " route | " + formatRouteDistance(route.distance) + " | about " + formatRouteTime(route.duration) + " | OpenStreetMap route data";
+        routeSummary.hidden = false;
+        const stepsList = document.getElementById("route-steps");
+        const steps = route.legs && route.legs[0] ? route.legs[0].steps || [] : [];
+        steps.slice(0, 24).forEach(function (step) {
+          const item = document.createElement("li");
+          const maneuver = step.maneuver || {};
+          const action = maneuver.type === "depart" ? "Start" : maneuver.type === "arrive" ? "Arrive" : (maneuver.type || "Continue").replace(/_/g, " ");
+          const direction = maneuver.modifier ? " " + maneuver.modifier : "";
+          const road = step.name ? " onto " + step.name : "";
+          item.textContent = action + direction + road + " - " + formatRouteDistance(step.distance);
+          stepsList.appendChild(item);
         });
-
-        if (results.length === 1) {
-          map.setCenter(results[0].location);
-          map.setZoom(16);
-        } else {
-          map.fitBounds(bounds, 64);
+        stepsList.hidden = stepsList.children.length === 0;
+        map.closePopup();
+        showMessage("Route traced to " + place.name + ".");
+        if (selectedPlace && selectedPlace.id === place.id) {
+          document.getElementById("details-travel").textContent = routeSummary.textContent;
         }
-        showMessage(results.length + " Google Maps places found. Tap a pin for details.");
       } catch (error) {
-        showMessage("Google place search could not load. Check your demo key and try again.");
+        if (error.name !== "AbortError") showMessage("Could not trace a route right now. Try again in a moment.");
       } finally {
-        googleSearchButton.disabled = false;
+        if (routeRequestController === controller) routeRequestController = null;
+        traceRouteButton.disabled = false;
+        traceRouteButton.textContent = "Trace route on map";
       }
     }
 
-    function toggleTraffic() {
-      if (!map || !TrafficLayer) {
-        showMessage("The map is still loading. Try the traffic layer again shortly.");
-        return;
-      }
-      if (!trafficLayer) trafficLayer = new TrafficLayer();
-      const enabled = trafficToggle.getAttribute("aria-pressed") !== "true";
-      trafficLayer.setMap(enabled ? map : null);
-      trafficToggle.setAttribute("aria-pressed", String(enabled));
-      trafficToggle.textContent = enabled ? "Traffic on" : "Traffic";
-      if (enabled) showMessage("Traffic information appears where Google has coverage.");
-    }
-
-    function findMyLocation() {
-      if (!map || !AdvancedMarkerElement) {
-        showMessage("Google Maps is still loading. Try again in a moment.");
-        return;
-      }
+    function findMyLocation(onFound) {
       if (!navigator.geolocation) {
         showMessage("Location is not available in this browser.");
         return;
@@ -1366,45 +1280,30 @@
       showMessage("Finding your location...");
       navigator.geolocation.getCurrentPosition(
         function (position) {
-          const userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-          currentUserLocation = [userLocation.lat, userLocation.lng];
+          currentUserLocation = [position.coords.latitude, position.coords.longitude];
+          const locationIcon = L.divIcon({ className: "location-marker-icon", html: '<span class="user-location-dot"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+          if (!locationMarker) {
+            locationMarker = L.marker(currentUserLocation, { icon: locationIcon, title: "You are here", zIndexOffset: 1100 }).addTo(map);
+            locationMarker.bindPopup("You are here");
+          } else {
+            locationMarker.setLatLng(currentUserLocation);
+          }
+
           if (selectedPlace) {
             detailsDistance.textContent = distanceFromUser(selectedPlace);
-            document.getElementById("details-travel").textContent = distanceFromUser(selectedPlace) + " · Rough walk: about " + estimatedWalkMinutes(selectedPlace) + " min. This estimate follows straight-line distance; hills and route conditions can change it. Driving time is shown in Google Maps.";
+            document.getElementById("details-travel").textContent = distanceFromUser(selectedPlace) + " - Choose a travel mode and trace the route below.";
             document.getElementById("details-walk-directions").href = directionsUrl(selectedPlace, "walking");
             document.getElementById("details-drive-directions").href = directionsUrl(selectedPlace, "driving");
             detailsLocate.hidden = true;
-            const bounds = new google.maps.LatLngBounds();
-            bounds.extend(userLocation);
-            bounds.extend({ lat: selectedPlace.lat, lng: selectedPlace.lng });
-            map.fitBounds(bounds, { top: 36, right: 36, bottom: 190, left: 36 });
+            map.fitBounds([[currentUserLocation[0], currentUserLocation[1]], [selectedPlace.lat, selectedPlace.lng]], { padding: [55, 55] });
           } else {
-            map.panTo(userLocation);
-            map.setZoom(15);
+            map.flyTo(currentUserLocation, 15, { duration: .6 });
           }
-          if (!locationMarker) {
-            const locationContent = document.createElement("span");
-            locationContent.className = "user-location-dot";
-            locationContent.setAttribute("aria-hidden", "true");
-            locationMarker = new AdvancedMarkerElement({
-              map: map,
-              position: userLocation,
-              title: "You are here",
-              content: locationContent,
-              zIndex: 1000
-            });
-          } else {
-            locationMarker.position = userLocation;
-            locationMarker.map = map;
-          }
-          if (!selectedPlace) {
-            infoWindow.setContent("You are here");
-            infoWindow.open({ map: map, anchor: locationMarker });
-          }
-          showMessage("Your location is shown on the map.");
+          if (typeof onFound === "function") onFound();
+          else showMessage("Your location is shown on the map.");
         },
         function () {
-          showMessage("Could not get your location. Check your browser's location permission.");
+          showMessage("Could not get your location. Allow location access in your browser and try again.");
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -1414,8 +1313,11 @@
     categorySelect.addEventListener("change", renderPlaces);
     openNowFilter.addEventListener("change", renderPlaces);
     savedOnlyFilter.addEventListener("change", renderPlaces);
-    googleSearchButton.addEventListener("click", searchGooglePlaces);
-    trafficToggle.addEventListener("click", toggleTraffic);
+    externalSearchButton.addEventListener("click", openExternalSearch);
+    traceRouteButton.addEventListener("click", function () {
+      if (selectedPlace) traceRoute(selectedPlace, routeModeSelect.value);
+    });
+    clearRouteButton.addEventListener("click", clearRoute);
     window.setInterval(function () {
       if (openNowFilter.checked && !document.querySelector(".filters :focus, .place-list :focus")) renderPlaces();
     }, 60000);
@@ -1469,8 +1371,7 @@
     });
     setPlacesOpen(false);
 
-    renderPlaces();
-    initializeGoogleMap();
+    initializeLeafletMap();
   </script>
 </body>
 </html>
